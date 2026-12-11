@@ -1,0 +1,53 @@
+import type { ReactNode } from 'react';
+import { cva, type VariantProps } from 'class-variance-authority';
+import type { LucideIcon } from 'lucide-react';
+import { cn } from '@/lib/cn';
+
+/* Server-safe primitives (no hooks) — usable from server and client components. */
+/* ───────── Badge ───────── */
+const badge = cva('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap', {
+  variants: { tone: {
+    online: 'bg-success-50 text-success-700', verified: 'bg-secondary-50 text-secondary-700', new: 'bg-warning-50 text-warning-700',
+    eyadti: 'bg-primary-50 text-primary-700', neutral: 'bg-bg-alt text-ink-700 dark:text-ink-500', danger: 'bg-danger-50 text-danger-700',
+    dark: 'bg-white/10 text-primary-100 border border-white/10', warning: 'bg-warning-50 text-warning-700', success: 'bg-success-50 text-success-700',
+  } }, defaultVariants: { tone: 'neutral' },
+});
+export function Badge({ tone, icon: I, children, className, dot }: VariantProps<typeof badge> & { icon?: LucideIcon; children: ReactNode; className?: string; dot?: boolean }) {
+  return <span className={cn(badge({ tone }), className)}>{dot && <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />}{I && <I className="h-3.5 w-3.5" aria-hidden />}{children}</span>;
+}
+
+/* ───────── Avatar ───────── */
+const avatarGrads = ['bg-tile-teal', 'bg-tile-blue', 'bg-tile-tealBlue', 'bg-tile-amber', 'bg-tile-rose'];
+export function Avatar({ name, size = 48, online, className, label }: { name: string; size?: number; online?: boolean; className?: string; label?: string }) {
+  const clean = name.replace(/^(Dr\.|د\.)\s*/, '');
+  const initials = clean.split(/\s+/).slice(0, 2).map((w) => w[0]).join('');
+  const g = avatarGrads[[...clean].reduce((a, c) => a + c.charCodeAt(0), 0) % avatarGrads.length];
+  return (
+    <span role="img" aria-label={label ?? name} className={cn('relative inline-flex flex-none items-center justify-center rounded-full font-bold text-white', g, className)} style={{ width: size, height: size, fontSize: size * 0.36 }}>
+      {initials}
+      {online && <span className="absolute bottom-0 end-0 h-3.5 w-3.5 rounded-full border-2 border-surface bg-success" aria-hidden />}
+    </span>
+  );
+}
+
+/* ───────── IconTile ───────── */
+export type TileTone = 'teal' | 'blue' | 'amber' | 'rose' | 'tealBlue';
+const tileCls: Record<TileTone, string> = { teal: 'bg-tile-teal', blue: 'bg-tile-blue', amber: 'bg-tile-amber', rose: 'bg-tile-rose', tealBlue: 'bg-tile-tealBlue' };
+export function IconTile({ icon: I, tone = 'teal', size = 44, className }: { icon: LucideIcon; tone?: TileTone; size?: number; className?: string }) {
+  return <span className={cn('inline-flex flex-none items-center justify-center rounded-xl text-white shadow-sm', tileCls[tone], className)} style={{ width: size, height: size }} aria-hidden><I style={{ width: size * 0.5, height: size * 0.5 }} /></span>;
+}
+
+/* ───────── Card ───────── */
+export function Card({ className, children, as: As = 'div', ...p }: { className?: string; children: ReactNode; as?: 'div' | 'section' | 'article' } & Record<string, unknown>) {
+  return <As className={cn('rounded-card border border-border bg-surface p-4 shadow-card', className)} {...p}>{children}</As>;
+}
+
+/* ───────── Logo ───────── */
+export function Logo({ lang, light, compact }: { lang: 'ar' | 'en'; light?: boolean; compact?: boolean }) {
+  return (
+    <span className="inline-flex items-center gap-2.5">
+      <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-gradient-brand text-[15px] font-extrabold text-white shadow-sm" aria-hidden>{lang === 'ar' ? 'ع' : 'E'}</span>
+      {!compact && <span className={cn('text-[20px] font-extrabold tracking-tight', light ? 'text-white' : 'text-ink-900')}>{lang === 'ar' ? 'عيادتي' : 'Eyadti'}</span>}
+    </span>
+  );
+}

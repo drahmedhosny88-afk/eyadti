@@ -1,0 +1,11 @@
+export declare const colors: any;
+export declare const dark: Record<string, string>;
+export declare const gradients: { brand: string; hero: string; highlight: string };
+export declare const gradientStops: Record<'brand' | 'hero' | 'highlight', { colors: string[]; locations: number[] }>;
+export declare const tiles: Record<'teal' | 'blue' | 'amber' | 'rose' | 'tealBlue', [string, string]>;
+export declare const overlayDark: { card: string; cardStrong: string; border: string };
+export declare const spacing: Record<number, number>;
+export declare const radius: { input: number; button: number; card: number; sheet: number; full: number };
+export declare const fontSize: Record<'display' | 'h1' | 'h2' | 'body' | 'sm' | 'xs', number>;
+export declare const fonts: { latin: string; arabic: string };
+export declare const shadow: { card: string };

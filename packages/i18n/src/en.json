@@ -1,0 +1,280 @@
+{
+  "brand": { "name": "Eyadti", "tagline": "Your doctor, from home or at the clinic" },
+  "common": {
+    "continue": "Continue", "back": "Back", "next": "Next", "skip": "Skip for now", "save": "Save", "cancel": "Cancel",
+    "confirm": "Confirm", "close": "Close", "retry": "Try again", "done": "Done", "edit": "Edit", "add": "Add", "remove": "Remove",
+    "seeAll": "See all", "learnMore": "Learn more", "copy": "Copy", "copied": "Copied", "share": "Share", "download": "Download PDF",
+    "today": "Today", "tomorrow": "Tomorrow", "yes": "Yes", "no": "No", "optional": "Optional", "required": "Required",
+    "loading": "Loading…", "search": "Search", "filters": "Filters", "clearFilters": "Clear filters", "apply": "Apply",
+    "contactSupport": "Contact support", "other": "Other", "minutes": "{{count}} min", "min": "min", "egp": "EGP",
+    "language": "Language", "arabic": "العربية", "english": "English", "comingSoon": "Coming soon", "mocked": "Demo data",
+    "or": "or", "free": "Free", "signIn": "Sign in", "signOut": "Log out", "for": "For", "me": "Me", "showMore": "Show more", "showLess": "Show less",
+    "goHome": "Go to Home", "selected": "Selected", "of": "of", "step": "Step {{n}} of {{total}}"
+  },
+  "nav": { "home": "Home", "doctors": "Doctors", "appointments": "Appointments", "records": "Records", "account": "Account", "notifications": "Notifications", "gallery": "Component gallery" },
+  "states": {
+    "errorTitle": "Something went wrong", "errorBody": "Check your connection and try again.", "networkError": "You seem to be offline.",
+    "emptyTitle": "Nothing here yet", "notFound": "We couldn't find this page"
+  },
+  "badges": { "onlineNow": "Online now", "verified": "Verified license", "new": "New", "eyadti": "Eyadti clinic", "notRecorded": "Session not recorded" },
+  "specialty": {
+    "internal": "Internal medicine", "pediatrics": "Pediatrics", "dermatology": "Dermatology", "gynecology": "Gynecology",
+    "cardiology": "Cardiology", "orthopedics": "Orthopedics", "ent": "ENT", "psychiatry": "Psychiatry", "neurology": "Neurology", "dentistry": "Dentistry"
+  },
+  "specialtyDesc": {
+    "internal": "General adult health, chronic conditions like diabetes and blood pressure, fever and infections.",
+    "pediatrics": "Care for babies, children and teens: growth, vaccines, fever and common illnesses.",
+    "dermatology": "Skin, hair and nail conditions: acne, eczema, rashes and hair loss.",
+    "gynecology": "Women's health, pregnancy follow-up and hormonal concerns.",
+    "cardiology": "Heart and blood vessels: palpitations, chest discomfort, blood pressure.",
+    "orthopedics": "Bones, joints and muscles: back pain, sports injuries, fractures.",
+    "ent": "Ear, nose and throat: sinusitis, tonsils, hearing and allergies.",
+    "psychiatry": "Mental health: anxiety, depression, sleep and stress.",
+    "neurology": "Brain and nerves: headaches, migraines, numbness and seizures.",
+    "dentistry": "Teeth and gums: pain, fillings, cleaning and orthodontics."
+  },
+  "area": { "sheikh_zayed": "Sheikh Zayed", "october": "6th of October", "nasr_city": "Nasr City", "maadi": "Maadi", "heliopolis": "Heliopolis", "new_cairo": "New Cairo", "alexandria": "Alexandria" },
+  "relation": { "self": "Me", "child": "Child", "parent": "Parent", "spouse": "Spouse", "other": "Other" },
+  "gender": { "male": "Male", "female": "Female" },
+  "visitType": { "virtual": "Video consultation", "physical": "Clinic visit", "virtualShort": "Video", "physicalShort": "Clinic" },
+  "status": {
+    "held": "On hold", "pending_payment": "Pending payment", "confirmed": "Confirmed", "checked_in": "Checked in", "in_progress": "In progress",
+    "completed": "Completed", "cancelled": "Cancelled", "no_show_patient": "Missed", "no_show_doctor": "Doctor didn't join"
+  },
+  "welcome": {
+    "slide1Title": "Book in seconds", "slide1Body": "Real-time slots, clear prices, instant confirmation.",
+    "slide2Title": "Your doctor, from home", "slide2Body": "Private video visits that are never recorded.",
+    "slide3Title": "Your records in one place", "slide3Body": "Visit summaries and e-prescriptions for you and your family.",
+    "continuePhone": "Continue with phone", "browseGuest": "Browse as guest",
+    "inviteTitle": "{{name}} is inviting you to Eyadti", "inviteBody": "Book your next visit with your doctor in a few taps.",
+    "inviteErp": "Your doctor already uses Eyadti — your visits sync with the clinic record.",
+    "inviteInvalid": "This invite link is invalid or expired. You can still find your doctor on Eyadti."
+  },
+  "auth": {
+    "phoneTitle": "What's your mobile number?", "phoneBody": "We'll send you a 6-digit code by SMS.", "phoneLabel": "Mobile number",
+    "phoneInvalid": "Enter a valid Egyptian mobile number", "sendCode": "Send code",
+    "otpTitle": "Enter the code", "otpBody": "We sent a code to {{phone}}", "changeNumber": "Change number",
+    "resendIn": "Resend code in {{s}}s", "resend": "Resend code", "verify": "Verify", "otpHint": "Demo: 123456 works · 000000 = expired",
+    "otpInvalid": "Wrong code. {{left}} attempts left.", "otpExpired": "This code has expired. Request a new one.",
+    "otpLocked": "Too many attempts. Please try again in 30 minutes or contact support.",
+    "signInRequired": "Sign in to book", "signInRequiredBody": "Sign in with your phone to finish booking. We'll bring you right back here."
+  },
+  "profile": {
+    "basicTitle": "Tell us about you", "basicBody": "Your doctor needs this to treat you safely.", "name": "Full name", "namePh": "e.g. Sara Mahmoud",
+    "gender": "Gender", "dob": "Date of birth", "dobPh": "DD/MM/YYYY", "nameRequired": "Please enter your name", "dobRequired": "Please enter your date of birth",
+    "genderRequired": "Please choose"
+  },
+  "medical": {
+    "title": "Medical profile", "body": "Optional — helps your doctor prepare. You can complete it later.",
+    "conditions": "Chronic conditions", "allergies": "Allergies", "allergiesPh": "e.g. Penicillin", "medications": "Current medications", "medicationsPh": "e.g. Metformin 500mg",
+    "bloodType": "Blood type", "otherPh": "Other condition", "none": "None",
+    "c_diabetes": "Diabetes", "c_hypertension": "High blood pressure", "c_asthma": "Asthma", "c_heart": "Heart disease", "c_thyroid": "Thyroid", "c_kidney": "Kidney disease",
+    "reminder": "Complete your medical profile", "reminderBody": "It takes 1 minute and helps your doctor."
+  },
+  "family": {
+    "title": "Family members", "body": "Book for your children or parents from one account.", "add": "Add family member", "name": "Name", "relation": "Relation", "dob": "Date of birth",
+    "empty": "No family members yet", "addedToast": "Family member added"
+  },
+  "consent": {
+    "title": "Before you start", "body": "A quick, plain-language summary of how we protect you.",
+    "p1Title": "Your data is protected", "p1": "We process your health data under Egypt's Personal Data Protection Law (151/2020), only to provide your care. We never sell it.",
+    "p2Title": "Tele-consultation", "p2": "A video visit is a real medical consultation, but some conditions need an in-person exam. Your doctor may ask you to visit a clinic.",
+    "p3Title": "Sessions are not recorded", "p3": "Video sessions are never recorded by Eyadti or your doctor.",
+    "readFull": "Read full texts", "privacy": "Privacy policy", "terms": "Terms of use", "teleConsent": "Tele-consultation consent",
+    "checkbox": "I have read and agree to the privacy policy, terms and tele-consultation consent", "agree": "Agree and continue", "version": "Version {{v}}",
+    "mustAgree": "Please tick the box to continue"
+  },
+  "home": {
+    "greeting": "Hello, {{name}}", "greetingGuest": "Hello 👋", "searchPh": "Search doctors or specialties", "howFeel": "How do you feel today?",
+    "howFeelBody": "Answer a few questions and we'll suggest the right specialty.", "start": "Start",
+    "upcoming": "Upcoming visit", "join": "Join", "directions": "Directions", "startsIn": "Starts in {{t}}", "myDoctors": "My doctors", "rebook": "Book again",
+    "specialties": "Specialties", "onlineNow": "Online now", "noVisits": "No visits yet", "noVisitsBody": "Find a doctor and book your first visit.", "findDoctor": "Find a doctor",
+    "bookingFor": "Booking for", "switchProfile": "Switch profile", "liveFromClinic": "Slots live from your doctor's clinic"
+  },
+  "triage": {
+    "title": "How do you feel?", "disclaimer": "This is guidance, not a medical diagnosis.",
+    "q1": "What's bothering you most?", "q2": "Since when?", "q3": "How severe is it?", "q4": "Do you have any of these right now?", "q4Body": "Select all that apply.",
+    "s_fever": "Fever", "s_cough": "Cough / cold", "s_stomach": "Stomach pain", "s_headache": "Headache", "s_skin_rash": "Skin rash", "s_ear_throat": "Ear / throat pain",
+    "s_joint_pain": "Joint or back pain", "s_anxiety": "Anxiety / low mood", "s_palpitations": "Palpitations", "s_tooth": "Toothache", "s_child_sick": "My child is sick", "s_womens_health": "Women's health",
+    "d_today": "Today", "d_days": "2–3 days", "d_week": "About a week", "d_month": "More than a month",
+    "v_mild": "Mild", "v_moderate": "Moderate", "v_severe": "Severe",
+    "rf_chest_pain": "Chest pain or pressure", "rf_breathing": "Difficulty breathing", "rf_fainting": "Fainting or confusion", "rf_bleeding": "Severe bleeding", "rf_stroke": "Face drooping, arm weakness or slurred speech",
+    "noneOfThese": "None of these", "resultTitle": "We suggest", "resultBody": "Based on your answers, a {{specialty}} doctor is a good place to start.",
+    "resultVirtual": "A video consultation is usually suitable for this.", "resultPhysical": "An in-clinic visit may be better given the severity.", "seeDoctors": "See doctors"
+  },
+  "emergency": {
+    "title": "This may be an emergency", "body": "قد تكون حالتك طارئة. اتصل بالإسعاف 123 أو توجّه لأقرب طوارئ.", "bodyEn": "Your symptoms may be an emergency. Call an ambulance on 123 or go to the nearest emergency room.",
+    "call": "Call 123", "er": "Nearest ER (maps)", "note": "Online booking isn't safe for these symptoms. Please get urgent care now.", "back": "I selected this by mistake"
+  },
+  "search": {
+    "title": "Find a doctor", "ph": "Doctor name or specialty", "results": "{{count}} doctors", "sort": "Sort", "sortSoonest": "Soonest slot", "sortPrice": "Lowest price", "sortRating": "Top rated",
+    "specialty": "Specialty", "onlineNow": "Online now", "visitType": "Visit type", "price": "Price", "priceUpTo": "Up to {{p}}", "area": "Area", "gender": "Doctor gender",
+    "language": "Language", "rating": "Rating", "ratingMin": "{{r}}+ stars", "eyadti": "Eyadti clinics", "any": "Any",
+    "emptyTitle": "No doctors match these filters", "emptyBody": "Try removing some filters or searching a nearby area.", "next": "Next available", "from": "From"
+  },
+  "doctor": {
+    "years": "{{n}} years experience", "syndicate": "Syndicate no. {{no}}", "fees": "Fees", "reviews": "{{count}} reviews", "about": "About", "languages": "Languages",
+    "clinic": "Clinic", "map": "Open in maps", "nextSlots": "Next available slots", "bookVirtual": "Book video visit", "bookPhysical": "Book clinic visit",
+    "offline": "Not online right now — next available {{t}}", "policyShort": "Free cancellation up to 24h before. Video visits are paid online; clinic visits are paid at the clinic.",
+    "followUp": "Follow-up visit within {{days}} days: {{price}}", "followUpFree": "Free follow-up visit within {{days}} days",
+    "erpNote": "This doctor runs their clinic on Eyadti, so slots are live from the clinic's schedule.", "notFound": "Doctor not found", "duration": "{{n}} min"
+  },
+  "booking": {
+    "typeTitle": "How would you like to see the doctor?", "virtualDesc": "From home, on your phone", "physicalDesc": "At {{area}}", "notOffered": "Not offered by this doctor",
+    "slotTitle": "Choose a date and time", "morning": "Morning", "evening": "Evening", "liveFromClinic": "Live from the clinic's schedule", "noSlots": "No slots on this day",
+    "noSlotsBody": "Try another day.", "slotTaken": "Sorry, that slot was just taken. We refreshed the times.", "closed": "Closed",
+    "summaryTitle": "Booking summary", "patient": "Patient", "doctor": "Doctor", "type": "Visit type", "when": "Date & time",
+    "consultation": "Consultation fee", "serviceFee": "Service fee", "discount": "Discount", "total": "Total (incl. all fees)",
+    "promo": "Promo code", "promoPh": "Enter code", "applyPromo": "Apply", "promoInvalid": "This code isn't valid", "promoApplied": "Code applied", "promoHint": "Demo: EYADTI10",
+    "policyTitle": "Cancellation & refund policy", "payAtClinic": "Pay at the clinic", "payAtClinicBody": "No deposit needed. Pay at reception on the day.",
+    "prepayRequired": "Online prepayment required", "prepayDoctor": "This doctor asks for online prepayment.", "prepayNoShow": "Because of 2 missed visits, online prepayment is required.",
+    "confirmPay": "Continue to payment", "confirmBook": "Confirm booking", "policyAgree": "By confirming you agree to the policy above.", "noHiddenFees": "No extra charges after this screen."
+  },
+  "policy": {
+    "full24": "Cancel 24 hours or more before: full refund to your original payment method, or instant wallet credit.",
+    "less24": "Cancel less than 24 hours before: no refund, but you get one free reschedule if done at least 2 hours before.",
+    "noShow": "If you miss the visit: no refund.",
+    "doctor": "If the doctor cancels or is more than 15 minutes late: 100% refund or free rebook — your choice.",
+    "tech": "If a technical problem on our side stops the visit: full refund or free rebook.",
+    "timing": "Refunds take up to 7–14 working days depending on your bank / payment method. Wallet credit is instant."
+  },
+  "payment": {
+    "title": "Payment", "amount": "Amount to pay", "card": "Credit / debit card", "cardSub": "Visa · Mastercard · Meeza", "wallet": "Mobile wallet", "walletSub": "Vodafone Cash, Orange, Etisalat, WE",
+    "instapay": "InstaPay", "instapaySub": "Pay from your bank app", "fawry": "Fawry", "fawrySub": "Pay cash at any Fawry outlet", "saved": "Saved cards",
+    "cardNumber": "Card number", "expiry": "MM/YY", "cvv": "CVV", "cardName": "Name on card", "walletNumber": "Wallet number",
+    "payNow": "Pay {{amount}}", "secure": "Payments are encrypted and processed by a licensed provider.", "cardHint": "Demo: card ending 0002 is declined",
+    "holdTimer": "Slot held for you: {{t}}", "processing": "Processing your payment…", "getRef": "Get Fawry code"
+  },
+  "paymentFailed": {
+    "title": "Payment didn't go through", "declined": "Your bank declined the payment.", "unknown": "We couldn't complete the payment.",
+    "held": "Your slot is held for {{t}}", "retry": "Try again", "other": "Use another method", "expired": "Your hold expired and the slot was released.", "pickAnother": "Pick another time"
+  },
+  "fawry": {
+    "title": "Pay at Fawry", "ref": "Reference code", "amount": "Amount", "expires": "Pay before", "how": "How to pay",
+    "step1": "Go to any Fawry outlet or open the myFawry app.", "step2": "Choose “Eyadti” and enter the reference code.", "step3": "Pay the amount. Your booking is confirmed automatically.",
+    "waiting": "Waiting for payment", "simulate": "Simulate payment received (demo)", "confirmed": "Payment received — booking confirmed"
+  },
+  "confirm": {
+    "title": "You're booked!", "body": "Booking reference {{ref}}", "addCalendar": "Add to calendar", "reminders": "We'll remind you on WhatsApp and SMS 24 hours and 1 hour before.",
+    "prepare": "Prepare for your visit", "address": "Clinic address", "viewAppointments": "View my appointments", "payAtClinic": "Pay {{amount}} at the clinic",
+    "pendingFawry": "Your booking will be confirmed once Fawry payment is received."
+  },
+  "appts": {
+    "title": "My appointments", "upcoming": "Upcoming", "past": "Past", "reschedule": "Reschedule", "cancel": "Cancel", "join": "Join", "joinAt": "Join opens 10 min before",
+    "directions": "Directions", "checkIn": "Check in", "prep": "Prepare", "summary": "Visit summary", "rate": "Rate visit", "rebook": "Book again", "pay": "Complete payment",
+    "emptyUpcoming": "No upcoming visits", "emptyUpcomingBody": "When you book a visit, it'll show up here.", "emptyPast": "No past visits yet", "emptyPastBody": "Your completed visits and summaries will appear here."
+  },
+  "cancel": {
+    "title": "Cancel this visit?", "refundFull": "You'll get a full refund of {{amount}}.", "refundNone": "This visit is less than 24h away, so no refund applies.",
+    "freeResched": "You can reschedule once for free instead.", "noPayment": "Nothing was paid, so there's no refund.", "refundTo": "Refund to",
+    "original": "Original payment method", "originalSub": "7–14 working days", "wallet": "Eyadti wallet credit", "walletSub": "Instant",
+    "keep": "Keep my visit", "confirm": "Cancel visit", "done": "Your visit was cancelled", "refundOnWay": "Refund of {{amount}} is on its way."
+  },
+  "reschedule": { "title": "Reschedule visit", "free": "This reschedule is free.", "done": "Visit rescheduled", "notAllowed": "Free reschedule isn't available this close to the visit." },
+  "notif": {
+    "title": "Notifications", "empty": "You're all caught up", "reminder_24h": "Reminder: your visit with {{doctor}} is tomorrow at {{time}}.",
+    "reminder_1h": "Your visit with {{doctor}} starts in 1 hour. Tap to prepare.", "payment": "Complete your Fawry payment to confirm your booking.",
+    "rx": "Your e-prescription from {{doctor}} is ready.", "followup": "Your follow-up chat is open.", "markRead": "Mark all as read",
+    "previewTitle": "Reminder previews", "push": "Push notification", "sms": "SMS / WhatsApp"
+  },
+  "prep": {
+    "title": "Prepare for your visit", "uploads": "Upload previous reports", "uploadsBody": "Labs, scans or prescriptions help your doctor.", "camera": "Take photo", "files": "Choose file",
+    "uploading": "Uploading…", "uploadFailed": "Upload failed. Try a smaller file.", "permissionDenied": "Camera access is off. Enable it in Settings or choose a file instead.",
+    "questionnaire": "Pre-visit questions", "reason": "Reason for visit", "reasonPh": "Briefly describe why you're booking", "symptoms": "Symptoms", "symptomsPh": "e.g. headache for 3 days",
+    "deviceTest": "Device test", "camera_t": "Camera", "mic": "Microphone", "network": "Network speed", "runTest": "Run test", "testAgain": "Test again",
+    "pass": "Working", "fail": "Problem detected", "testing": "Testing…", "failHelp": "Allow camera and microphone access, and move closer to your Wi-Fi.", "complete": "I'm ready",
+    "simulateFail": "Simulate failure (demo)"
+  },
+  "checkin": { "title": "Clinic check-in", "arrived": "I've arrived", "showQr": "Show this code at reception", "queue": "Your position in the queue", "ahead": "{{n}} patients ahead of you", "estimated": "Estimated wait: {{m}} min", "checkedIn": "You're checked in" },
+  "waiting": {
+    "title": "Waiting room", "joinShortly": "The doctor will join shortly", "position": "You're next", "estWait": "Estimated wait: {{m}} min",
+    "testAgain": "Test again", "lateTitle": "The doctor is running late", "lateBody": "Sorry for the wait. Choose what works for you:",
+    "keepWaiting": "Keep waiting", "rescheduleFree": "Reschedule for free", "refund": "Get a full refund", "enter": "Enter call (demo)"
+  },
+  "call": {
+    "mute": "Mute", "unmute": "Unmute", "cameraOff": "Turn camera off", "cameraOn": "Turn camera on", "switch": "Switch camera", "chat": "Chat", "share": "Share file",
+    "end": "End call", "endConfirm": "End the consultation?", "quality": "Connection", "good": "Good", "poor": "Poor", "chatPh": "Type a message", "send": "Send",
+    "doctorMsg": "Hello! I can see your uploaded labs. How are you feeling today?", "you": "You", "fileShared": "File shared"
+  },
+  "fallback": {
+    "poor": "Your connection is weak", "audio": "Switch to audio", "chat": "Continue in chat", "reconnecting": "Reconnecting…", "failed": "We couldn't reconnect",
+    "rejoin": "Rejoin call", "report": "Report a problem", "audioMode": "Audio only", "simulate": "Simulate poor connection"
+  },
+  "noShow": {
+    "title": "The doctor couldn't join", "body": "We're sorry — {{doctor}} didn't join within 15 minutes. You won't be charged.", "refund": "Full refund ({{amount}})", "refundSub": "7–14 working days, or instant wallet credit",
+    "rebook": "Free rebook", "rebookSub": "With the same or another doctor", "same": "Same doctor", "another": "Another doctor", "doneRefund": "Your refund is on its way"
+  },
+  "summary": {
+    "title": "Visit summary", "notes": "Doctor's notes", "rx": "e-Prescription", "rxSource": "Issued via Eyadti clinic system", "rxRef": "Rx reference", "issuedBy": "Issued by", "issuedAt": "Issued on",
+    "dose": "Dose", "frequency": "Frequency", "duration": "Duration", "days": "{{n}} days", "readOnly": "Prescriptions can't be edited in the app.", "report": "Report a problem with this prescription",
+    "labs": "Lab & scan orders", "sickLeave": "Sick leave", "sickLeaveDays": "{{n}} day(s) sick leave issued", "followUp": "Follow-up", "fulfil": "Order medicines & labs", "rate": "Rate this visit",
+    "notFound": "Summary not available yet", "notFoundBody": "Your doctor usually shares it within an hour of the visit."
+  },
+  "fulfil": {
+    "title": "Order your medicines", "pharmacies": "Partner pharmacies", "address": "Delivery address", "estimate": "Estimated price", "order": "Order",
+    "labsTitle": "Book your labs", "labs": "Partner labs", "comingSoon": "Medicine delivery and lab booking are coming soon.", "notify": "Notify me"
+  },
+  "followup": {
+    "title": "Follow-up", "chatOpen": "Follow-up chat open for {{t}}", "chatClosed": "Follow-up chat is closed", "chatClosedBody": "Book a follow-up visit to continue with your doctor.",
+    "chatPh": "Message your doctor (text or photo)", "visit": "Follow-up visit", "visitOffer": "Book a follow-up within {{days}} days for {{price}}", "visitOfferFree": "Free follow-up visit within {{days}} days",
+    "book": "Book follow-up visit", "meds": "Medication reminders", "attach": "Attach photo"
+  },
+  "review": {
+    "title": "How was your visit?", "tags": "What went well?", "t_on_time": "On time", "t_clear": "Clear explanation", "t_listened": "Listened well", "t_friendly": "Friendly", "t_thorough": "Thorough",
+    "comment": "Comment", "commentPh": "Tell others about your experience (optional)", "again": "Would you book again?", "submit": "Submit review", "thanks": "Thanks for your feedback!",
+    "thanksBody": "Your review helps other patients choose.", "needHelp": "Need help?", "needHelpBody": "We're sorry the visit didn't go well. What would you like to do?",
+    "complaint": "File a complaint", "refund": "Request a refund", "another": "Find another doctor", "complaintSent": "Complaint received. Our team will contact you within 24 hours."
+  },
+  "records": {
+    "title": "Medical records", "timeline": "Visits", "rx": "Prescriptions", "files": "Files", "all": "Everyone", "empty": "No records yet", "emptyBody": "Visit summaries and prescriptions appear here after your visits.",
+    "upload": "Upload file", "kind_lab": "Lab", "kind_scan": "Scan", "kind_prescription": "Prescription", "kind_other": "Other"
+  },
+  "account": {
+    "title": "Account", "personal": "Personal info", "medical": "Medical profile", "family": "Family members", "payments": "Saved payment methods", "notifications": "Notification settings",
+    "language": "Language", "digits": "Digits style", "digitsWestern": "Western (0–9)", "digitsArabic": "Arabic-Indic (٠–٩)", "theme": "Appearance", "light": "Light", "dark": "Dark",
+    "help": "Help & support", "faq": "FAQ", "whatsapp": "Chat on WhatsApp", "privacy": "Privacy policy", "terms": "Terms of use", "consent": "Tele-consultation consent",
+    "consentAccepted": "Accepted version {{v}} on {{date}}", "delete": "Delete account", "deleteConfirm": "This permanently deletes your account and records. This can't be undone.",
+    "logout": "Log out", "push": "Push notifications", "smsWa": "SMS & WhatsApp reminders", "promos": "Offers & news", "noCards": "No saved cards", "addCard": "Add card", "dev": "Demo controls"
+  },
+  "dev": {
+    "title": "Demo scenario controls", "body": "Force edge flows for testing (mock only).", "networkError": "Network errors", "slotTaken": "Next slot hold fails (slot taken)",
+    "paymentFail": "Next payment fails", "poorConnection": "Poor connection in call", "doctorNoShow": "Doctor no-show", "doctorLate": "Doctor late (>15 min)", "reset": "Reset demo data", "fulfilment": "Enable Fulfilment (Phase 2)"
+  },
+  "a11y": { "back": "Go back", "close": "Close", "openMenu": "Open menu", "rating": "Rated {{r}} out of 5", "avatar": "Photo of {{name}}", "langToggle": "Switch language", "otpDigit": "Digit {{n}}", "removeFilter": "Remove filter {{f}}", "skipToContent": "Skip to content" },
+  "web": {
+    "nav": { "doctors": "Find a doctor", "specialties": "Specialties", "how": "How it works", "forDoctors": "For doctors", "help": "Help", "download": "Get the app", "openApp": "Book now", "signIn": "Sign in" },
+    "hero": { "title": "Your doctor…", "titleHl": "from home or at the clinic", "body": "Book verified doctors across Egypt for a private video visit or an in-clinic appointment. Clear prices, live slots, instant confirmation.",
+      "specialty": "Specialty", "area": "Area", "anySpecialty": "All specialties", "anyArea": "All areas", "search": "Search doctors", "stat1": "Verified doctors", "stat2": "Never recorded", "stat3": "Avg. booking time" },
+    "how": { "title": "How it works", "s1": "Find your doctor", "s1b": "Search by specialty or area, or scan your doctor's QR code at the clinic.", "s2": "Book & pay", "s2b": "Choose video or clinic, pick a live slot, pay securely.", "s3": "Get care & follow-up", "s3b": "Consult, get your e-prescription and 7 days of free follow-up chat." },
+    "online": { "title": "Doctors online now", "body": "Available for a video consultation today." },
+    "specs": { "title": "Browse by specialty" },
+    "trust": { "title": "Care you can trust", "t1": "Verified doctors", "t1b": "Every license is checked against the Medical Syndicate.", "t2": "Never recorded", "t2b": "Video sessions are private and never recorded.", "t3": "Secure payment", "t3b": "Cards, Meeza, wallets, InstaPay and Fawry.", "t4": "Clear refund policy", "t4b": "Full refund up to 24h before. Shown before you pay." },
+    "erp": { "title": "Connected to your doctor's clinic", "body": "Many doctors run their clinics on Eyadti. When yours does, slots are live and every visit and e-prescription syncs with your clinic record." },
+    "app": { "title": "Get the Eyadti app", "body": "Book, join video visits and keep your family's records in your pocket.", "appStore": "Download on the App Store", "googlePlay": "Get it on Google Play", "scan": "Scan to download" },
+    "faq": { "title": "Frequently asked questions",
+      "q1": "Are video consultations recorded?", "a1": "No. Sessions are never recorded by Eyadti or the doctor.",
+      "q2": "How do I pay?", "a2": "Video visits are paid online by card (Visa, Mastercard, Meeza), mobile wallet, InstaPay or Fawry. Clinic visits are usually paid at the clinic.",
+      "q3": "What if I need to cancel?", "a3": "Cancel 24h or more before for a full refund. Less than 24h before, you get one free reschedule if done 2h before.",
+      "q4": "What if the doctor doesn't join?", "a4": "If the doctor is more than 15 minutes late, you choose a full refund or a free rebook.",
+      "q5": "Can I book for my family?", "a5": "Yes. Add children or parents to your account and choose who the visit is for.",
+      "q6": "Is my e-prescription valid?", "a6": "Prescriptions are issued by your doctor through the Eyadti clinic system and carry a reference number and QR code." },
+    "footer": { "about": "Eyadti is a product of EGPI, the team behind the Eyadti clinic-management system.", "patients": "Patients", "doctors": "Doctors", "company": "Company", "legal": "Legal", "rights": "© 2026 EGPI. All rights reserved.", "emergency": "In an emergency call 123." },
+    "directory": { "title": "Find a doctor", "body": "Verified doctors across Greater Cairo and Alexandria.", "page": "Page {{n}} of {{total}}", "prev": "Previous", "nextPage": "Next" },
+    "specPage": { "doctors": "{{specialty}} doctors", "book": "Book a {{specialty}} doctor online or in clinic." },
+    "forDoctors": { "title": "Grow your practice with Eyadti", "body": "One system for your clinic and your online patients. Telemedicine, booking and e-prescriptions — connected to your Eyadti ERP.",
+      "f1": "Live booking from your schedule", "f1b": "Patients book directly into your Eyadti clinic calendar. No double-booking.",
+      "f2": "Secure video consultations", "f2b": "Non-recorded video visits with chat and file sharing.",
+      "f3": "e-Prescriptions from the ERP", "f3b": "Issue prescriptions in Eyadti; patients receive them instantly with QR verification.",
+      "f4": "Online payments & fewer no-shows", "f4b": "Prepayment for video visits and reminders on WhatsApp and SMS.",
+      "f5": "Invite patients by QR", "f5b": "Print your clinic QR so patients can book you in seconds.",
+      "f6": "Open to all doctors", "f6b": "Not on Eyadti ERP yet? You can still join the platform.",
+      "leadTitle": "Talk to our team", "leadBody": "Leave your details and we'll call you within one working day.", "name": "Full name", "specialty": "Specialty", "area": "Clinic area", "phone": "Mobile number",
+      "submit": "Request a call", "thanks": "Thanks! Our team will call you soon.", "bilingual": "Role / الدور" },
+    "help": { "title": "Help & FAQ", "payments": "Payment methods", "refunds": "Refund policy", "contact": "Still need help?", "contactBody": "Our support team is available every day 9 AM – 11 PM." },
+    "legal": { "review": "LEGAL REVIEW REQUIRED", "reviewBody": "Placeholder text. Final text must be reviewed against PDPL 151/2020 and Egyptian telemedicine and e-prescription rules.",
+      "privacy": "Privacy policy", "terms": "Terms of use", "consent": "Tele-consultation consent", "refund": "Refund policy", "updated": "Last updated: {{date}}" },
+    "download": { "title": "Download the Eyadti app", "body": "Available for iPhone and Android." },
+    "webapp": { "steps": "Booking steps", "summary": "Summary", "sticky": "Your booking" },
+    "seo": { "homeTitle": "Eyadti — Book doctors online or in clinic in Egypt", "homeDesc": "Book verified doctors in Egypt for video or in-clinic visits. Live slots, clear prices, secure payment." }
+  }
+}
