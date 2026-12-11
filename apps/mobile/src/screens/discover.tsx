@@ -1,0 +1,335 @@
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useQuery } from '@tanstack/react-query';
+import { ArrowRight, Bell, CalendarClock, Check, ClipboardList, Globe, HeartPulse, Languages, MapPin, Navigation, Search, ShieldCheck, SlidersHorizontal, Star, Stethoscope, Video, X, Zap } from 'lucide-react-native';
+import type { AreaId, Doctor, DoctorFilters, SpecialtyId, VisitType } from '@eyadti/types';
+import { api, areaIds, doctorById, specialtyIds } from '@eyadti/mocks';
+import { canJoin, durations, redFlags, severities, symptoms, track, triageResult, useApp, type RedFlag, type TriageAnswers } from '@eyadti/core';
+import { Avatar, Badge, Banner, BottomSheet, Button, Card, Chip, DirIcon, EmptyState, Gradient, H1, H2, IconTile, RatingStars, Section, Select, Skeleton, StepProgress, T, colors } from '@eyadti/ui-mobile';
+import { DoctorCard, EmergencyBanner, LanguageToggle, ListSkeleton, PolicyBlock, ProfileSwitcher, QueryView, Screen, TopBar, openMaps, specialtyMeta } from '@/components/domain';
+import { useFmt, useNow, useT } from '@/lib/app';
+
+const SeeAll = ({ to }: { to: string }) => { const t = useT(); return <Pressable onPress={() => router.push(to as never)} className="min-h-[44px] justify-center"><T w="semibold" className="text-sm text-cyan-700">{t('common.seeAll')}</T></Pressable>; };
+
+/* ───────── 8. Home ───────── */
+export function HomeScreen() {
+  const t = useT(); const f = useFmt(); const now = useNow(1000);
+  const signedIn = useApp((s) => s.signedIn); const guest = useApp((s) => s.guest); const medicalSkipped = useApp((s) => s.medicalSkipped);
+  const me = useQuery({ queryKey: ['me'], queryFn: api.getMe, enabled: signedIn });
+  const appts = useQuery({ queryKey: ['appointments'], queryFn: api.listAppointments, enabled: signedIn });
+  const online = useQuery({ queryKey: ['doctors', { onlineNow: true }], queryFn: () => api.listDoctors({ onlineNow: true }) });
+  const notifs = useQuery({ queryKey: ['notifications'], queryFn: api.listNotifications });
+  const [q, setQ] = useState('');
+  const upcoming = appts.data?.find((a) => ['confirmed', 'checked_in', 'pending_payment'].includes(a.status) && new Date(a.start).getTime() > now - 3600e3);
+  const myDoctors = useMemo(() => [...new Set((appts.data ?? []).map((a) => a.doctorId))].map((id) => doctorById(id)!).slice(0, 6), [appts.data]);
+  const unread = notifs.data?.filter((n) => !n.read).length ?? 0;
+  if (!signedIn && !guest) return <Redirect href="/welcome" />;
+  return (
+    <Screen onRefresh={() => { void appts.refetch(); void online.refetch(); }}>
+      <View className="flex-row items-center justify-between gap-3 pt-2">
+        {signedIn ? <ProfileSwitcher /> : <H1>{t('home.greetingGuest')}</H1>}
+        <View className="flex-row items-center">
+          <LanguageToggle />
+          <Pressable onPress={() => router.push('/notifications')} accessibilityRole="button" accessibilityLabel={t('nav.notifications')} className="h-11 w-11 items-center justify-center rounded-full">
+            <Bell size={22} color={colors.ink[900]} />{unread > 0 ? <View className="absolute end-2 top-2 h-2.5 w-2.5 rounded-full border-2 border-surface bg-danger" /> : null}
+          </Pressable>
+        </View>
+      </View>
+      {signedIn && me.data ? <H1>{t('home.greeting', { name: me.data.name.split(' ')[0] })}</H1> : null}
+
+      <View className="min-h-[52px] flex-row items-center rounded-2xl border border-border bg-surface px-4">
+        <Search size={20} color={colors.ink[400]} />
+        <TextInput value={q} onChangeText={setQ} onSubmitEditing={() => router.push({ pathname: '/doctors', params: q ? { q } : {} })} returnKeyType="search" placeholder={t('home.searchPh')} accessibilityLabel={t('home.searchPh')} placeholderTextColor={colors.ink[400]}
+          className="flex-1 px-3 py-3 text-body text-ink-900" style={{ textAlign: f.locale === 'ar' ? 'right' : 'left', outlineStyle: 'none' } as never} />
+      </View>
+
+      <Pressable onPress={() => router.push('/triage')} accessibilityRole="button" accessibilityLabel={t('home.howFeel')}>
+        <Gradient kind="hero" style={{ borderRadius: 24, padding: 20, overflow: 'hidden' }}>
+          <View pointerEvents="none" style={{ position: 'absolute', top: -40, end: -40, width: 150, height: 150, borderRadius: 75, backgroundColor: 'rgba(45,212,191,.25)' }} />
+          <View className="flex-row items-center gap-4">
+            <IconTile icon={HeartPulse} tone="teal" size={52} />
+            <View className="flex-1"><T w="extrabold" className="text-h2 text-white">{t('home.howFeel')}</T><T className="mt-0.5 text-sm text-white/80">{t('home.howFeelBody')}</T></View>
+            <View className="h-10 w-10 items-center justify-center rounded-full bg-white"><DirIcon icon={ArrowRight} size={18} color={colors.ink[900]} /></View>
+          </View>
+        </Gradient>
+      </Pressable>
+
+      {signedIn ? (appts.isLoading ? <Skeleton className="h-36 rounded-card" /> : upcoming ? (() => {
+        const d = doctorById(upcoming.doctorId)!; const ms = new Date(upcoming.start).getTime() - now; const join = canJoin(upcoming, new Date(now));
+        return (
+          <Section title={t('home.upcoming')} action={<SeeAll to="/appointments" />}>
+            <Card className="border-primary-100 bg-primary-50">
+              <Pressable onPress={() => router.push(`/appointment/${upcoming.id}`)} className="flex-row items-center gap-3">
+                <Avatar name={f.loc(d.name)} size={52} />
+                <View className="flex-1"><T w="extrabold">{f.loc(d.name)}</T><T className="text-sm text-ink-500">{t(`visitType.${upcoming.type}`)} · {f.dateTime(upcoming.start)}</T></View>
+              </Pressable>
+              <View className="mt-3 flex-row items-center justify-between gap-3">
+                <View className="flex-1 flex-row items-center gap-1.5"><CalendarClock size={16} color={colors.warning[700]} /><T w="semibold" className="text-sm text-warning-700">{ms > 0 ? t('home.startsIn', { t: f.countdown(ms) }) : t('status.in_progress')}</T></View>
+                {upcoming.type === 'virtual'
+                  ? <Button size="sm" icon={Video} title={join ? t('home.join') : t('appts.prep')} onPress={() => router.push(join ? `/visit/${upcoming.id}/waiting` : `/visit/${upcoming.id}/prep`)} />
+                  : <Button size="sm" icon={Navigation} title={t('home.directions')} onPress={() => openMaps(d.clinic?.lat, d.clinic?.lng)} />}
+              </View>
+            </Card>
+          </Section>
+        );
+      })() : appts.data?.length === 0 ? (
+        <Card><EmptyState icon={Stethoscope} title={t('home.noVisits')} body={t('home.noVisitsBody')} action={<Button title={t('home.findDoctor')} onPress={() => router.push('/doctors')} />} /></Card>
+      ) : null) : null}
+
+      {signedIn && medicalSkipped ? <Banner tone="info" icon={ClipboardList} title={t('medical.reminder')} body={t('medical.reminderBody')} action={<Button size="sm" variant="ghost" title={t('common.continue')} onPress={() => router.push('/account/medical')} />} /> : null}
+
+      {signedIn && myDoctors.length > 0 ? (
+        <Section title={t('home.myDoctors')}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
+            {myDoctors.map((d) => (
+              <Pressable key={d.id} onPress={() => router.push(`/book/${d.id}/type`)} accessibilityRole="button" accessibilityLabel={`${t('home.rebook')} ${f.loc(d.name)}`} className="w-[108px] items-center gap-1.5 rounded-card border border-border bg-surface p-3">
+                <Avatar name={f.loc(d.name)} size={52} online={d.onlineNow} /><T w="bold" numberOfLines={1} className="text-xs">{f.loc(d.name)}</T><T w="semibold" className="text-[11px] text-primary-700">{t('home.rebook')}</T>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </Section>
+      ) : null}
+
+      <Section title={t('home.specialties')} action={<SeeAll to="/doctors" />}>
+        <View className="flex-row flex-wrap">
+          {specialtyIds.map((s) => { const m = specialtyMeta[s]; return (
+            <Pressable key={s} onPress={() => router.push({ pathname: '/doctors', params: { specialty: s } })} accessibilityRole="button" className="w-1/4 items-center gap-1.5 p-1.5">
+              <IconTile icon={m.icon} tone={m.tone} size={50} /><T w="semibold" numberOfLines={2} className="text-center text-[12px] leading-4">{t(`specialty.${s}`)}</T>
+            </Pressable>
+          ); })}
+        </View>
+      </Section>
+
+      <Section title={t('home.onlineNow')} action={<SeeAll to="/doctors?online=1" />}>
+        {online.isLoading ? <View className="flex-row gap-3">{[0, 1].map((i) => <Skeleton key={i} className="h-28 w-[210px] rounded-card" />)}</View>
+          : <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>{online.data?.items.map((d) => <DoctorCard key={d.id} d={d} compact />)}</ScrollView>}
+      </Section>
+    </Screen>
+  );
+}
+
+/* ───────── 9. Smart triage ───────── */
+export function TriageScreen() {
+  const t = useT();
+  const [step, setStep] = useState(0); const [emergency, setEmergency] = useState(false);
+  const [a, setA] = useState<TriageAnswers>({ redFlags: [] });
+  useEffect(() => { track('triage_started'); }, []);
+  const steps = [t('triage.q1'), t('triage.q2'), t('triage.q3'), t('triage.q4'), t('triage.resultTitle')];
+  const next = () => setStep((s) => s + 1);
+  const toggleFlag = (fl: RedFlag) => setA((x) => ({ ...x, redFlags: x.redFlags.includes(fl) ? x.redFlags.filter((y) => y !== fl) : [...x.redFlags, fl] }));
+  const finishFlags = () => { const r = triageResult(a); if (r.emergency) { track('triage_red_flag', { flags: a.redFlags }); setEmergency(true); return; } track('triage_completed', { specialty: r.specialty }); next(); };
+  const result = triageResult(a);
+  return (
+    <View className="flex-1">
+      <Screen title={t('triage.title')} back end={step > 0 && step < 4 ? <Button variant="ghost" size="sm" title={t('common.back')} onPress={() => setStep(step - 1)} /> : undefined}>
+        <StepProgress total={steps.length} current={step} label={steps[step]!} />
+        <Banner tone="info" body={t('triage.disclaimer')} />
+        {step === 0 ? <Question title={t('triage.q1')}><View className="flex-row flex-wrap gap-2">{symptoms.map((s) => <Chip key={s.id} label={t(`triage.s_${s.id}`)} selected={a.symptom === s.id} onPress={() => { setA({ ...a, symptom: s.id }); next(); }} />)}</View></Question> : null}
+        {step === 1 ? <Question title={t('triage.q2')}><Options items={durations.map((d) => ({ id: d, label: t(`triage.d_${d}`) }))} value={a.duration} onPick={(v) => { setA({ ...a, duration: v as never }); next(); }} /></Question> : null}
+        {step === 2 ? <Question title={t('triage.q3')}><Options items={severities.map((d) => ({ id: d, label: t(`triage.v_${d}`) }))} value={a.severity} onPick={(v) => { setA({ ...a, severity: v as never }); next(); }} /></Question> : null}
+        {step === 3 ? (
+          <Question title={t('triage.q4')} body={t('triage.q4Body')}>
+            <View className="gap-2">
+              {redFlags.map((fl) => { const on = a.redFlags.includes(fl); return (
+                <Pressable key={fl} accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={() => toggleFlag(fl)} className={`min-h-[52px] flex-row items-center gap-3 rounded-xl border p-3 ${on ? 'border-danger bg-danger-50' : 'border-border bg-surface'}`}>
+                  <View className={`h-6 w-6 items-center justify-center rounded-md border-2 ${on ? 'border-danger bg-danger' : 'border-ink-400'}`}>{on ? <Check size={14} color="#fff" strokeWidth={3} /> : null}</View>
+                  <T w="semibold" className={`flex-1 ${on ? 'text-danger-700' : ''}`}>{t(`triage.rf_${fl}`)}</T>
+                </Pressable>
+              ); })}
+            </View>
+            <View className="mt-4 gap-2">
+              <Button block variant="secondary" title={t('triage.noneOfThese')} onPress={() => { setA({ ...a, redFlags: [] }); track('triage_completed'); next(); }} />
+              <Button block title={t('common.continue')} disabled={a.redFlags.length === 0} onPress={finishFlags} />
+            </View>
+          </Question>
+        ) : null}
+        {step === 4 && !result.emergency ? (
+          <Card className="items-center">
+            <T w="semibold" className="text-sm text-ink-500">{t('triage.resultTitle')}</T>
+            <View className="my-4"><IconTile icon={specialtyMeta[result.specialty].icon} tone={specialtyMeta[result.specialty].tone} size={64} /></View>
+            <H1 className="text-center">{t(`specialty.${result.specialty}`)}</H1>
+            <T className="mt-2 text-center text-ink-500">{t('triage.resultBody', { specialty: t(`specialty.${result.specialty}`) })}</T>
+            <T w="semibold" className="mt-1 text-center text-sm text-primary-700">{result.preferVirtual ? t('triage.resultVirtual') : t('triage.resultPhysical')}</T>
+            <View className="mt-5 self-stretch"><Button block size="lg" iconEnd={ArrowRight} title={t('triage.seeDoctors')} onPress={() => router.push({ pathname: '/doctors', params: { specialty: result.specialty, ...(result.preferVirtual ? { type: 'virtual' } : {}) } })} /></View>
+            <T className="mt-3 text-center text-xs text-ink-400">{t('triage.disclaimer')}</T>
+          </Card>
+        ) : null}
+      </Screen>
+      {emergency ? <EmergencyBanner onBack={() => { setEmergency(false); setA((x) => ({ ...x, redFlags: [] })); }} /> : null}
+    </View>
+  );
+}
+function Question({ title, body, children }: { title: string; body?: string; children: ReactNode }) {
+  return <View><H2>{title}</H2>{body ? <T className="text-sm text-ink-500">{body}</T> : null}<View className="mt-4">{children}</View></View>;
+}
+function Options({ items, value, onPick }: { items: { id: string; label: string }[]; value?: string; onPick: (v: string) => void }) {
+  return <View className="gap-2" accessibilityRole="radiogroup">{items.map((i) => (
+    <Pressable key={i.id} accessibilityRole="radio" accessibilityState={{ checked: value === i.id }} onPress={() => onPick(i.id)} className={`min-h-[52px] flex-row items-center justify-between rounded-xl border px-4 ${value === i.id ? 'border-primary-600 bg-primary-50' : 'border-border bg-surface'}`}>
+      <T w="semibold">{i.label}</T><DirIcon icon={ArrowRight} size={16} color={colors.ink[400]} />
+    </Pressable>
+  ))}</View>;
+}
+
+/* ───────── 10. Doctor search / filter ───────── */
+export function FilterSheet({ open, onClose, f, set }: { open: boolean; onClose: () => void; f: DoctorFilters; set: (x: DoctorFilters) => void }) {
+  const t = useT(); const fm = useFmt();
+  const [d, setD] = useState(f);
+  useEffect(() => { if (open) setD(f); }, [open, f]);
+  const Group = ({ title, children }: { title: string; children: ReactNode }) => <View className="mb-4"><T w="bold" className="mb-2 text-sm">{title}</T><View className="flex-row flex-wrap gap-2">{children}</View></View>;
+  return (
+    <BottomSheet open={open} onClose={onClose} title={t('common.filters')} closeLabel={t('a11y.close')}>
+      <ScrollView style={{ maxHeight: 460 }}>
+        <Group title={t('search.specialty')}>{specialtyIds.map((s) => <Chip key={s} label={t(`specialty.${s}`)} selected={d.specialty === s} onPress={() => setD({ ...d, specialty: d.specialty === s ? undefined : s })} />)}</Group>
+        <Group title={t('search.visitType')}>{(['virtual', 'physical'] as const).map((v) => <Chip key={v} label={t(`visitType.${v}`)} selected={d.visitType === v} onPress={() => setD({ ...d, visitType: d.visitType === v ? undefined : v })} />)}</Group>
+        <Group title={t('search.price')}>{[300, 500, 700, 900].map((p) => <Chip key={p} label={t('search.priceUpTo', { p: fm.money(p) })} selected={d.priceMax === p} onPress={() => setD({ ...d, priceMax: d.priceMax === p ? undefined : p })} />)}</Group>
+        <Group title={t('search.area')}>{areaIds.map((a) => <Chip key={a} label={t(`area.${a}`)} selected={d.area === a} onPress={() => setD({ ...d, area: d.area === a ? undefined : a })} />)}</Group>
+        <Group title={t('search.gender')}>{(['male', 'female'] as const).map((g) => <Chip key={g} label={t(`gender.${g}`)} selected={d.gender === g} onPress={() => setD({ ...d, gender: d.gender === g ? undefined : g })} />)}</Group>
+        <Group title={t('search.language')}>{(['ar', 'en'] as const).map((l) => <Chip key={l} icon={Languages} label={l === 'ar' ? 'العربية' : 'English'} selected={d.language === l} onPress={() => setD({ ...d, language: d.language === l ? undefined : l })} />)}</Group>
+        <Group title={t('search.rating')}>{[4, 4.5].map((r) => <Chip key={r} icon={Star} label={t('search.ratingMin', { r: fm.num(r) })} selected={d.minRating === r} onPress={() => setD({ ...d, minRating: d.minRating === r ? undefined : r })} />)}</Group>
+        <Group title={t('search.onlineNow')}><Chip label={t('badges.onlineNow')} selected={!!d.onlineNow} onPress={() => setD({ ...d, onlineNow: d.onlineNow ? undefined : true })} /><Chip icon={Zap} label={t('search.eyadti')} selected={!!d.eyadtiOnly} onPress={() => setD({ ...d, eyadtiOnly: d.eyadtiOnly ? undefined : true })} /></Group>
+      </ScrollView>
+      <View className="flex-row gap-2 pt-2">
+        <Button variant="secondary" title={t('common.clearFilters')} onPress={() => setD({ sort: d.sort, q: d.q })} />
+        <View className="flex-1"><Button block title={t('common.apply')} onPress={() => { set(d); onClose(); }} /></View>
+      </View>
+    </BottomSheet>
+  );
+}
+
+export function SearchScreen() {
+  const t = useT(); const fm = useFmt(); const sp = useLocalSearchParams<{ q?: string; specialty?: string; online?: string; type?: string; area?: string; eyadti?: string }>();
+  const [f, setF] = useState<DoctorFilters>({ q: sp.q, specialty: sp.specialty as SpecialtyId | undefined, onlineNow: sp.online === '1' || undefined, visitType: sp.type as VisitType | undefined, area: sp.area as AreaId | undefined, eyadtiOnly: sp.eyadti === '1' || undefined, sort: 'soonest' });
+  useEffect(() => { setF((x) => ({ ...x, q: sp.q ?? x.q, specialty: (sp.specialty as SpecialtyId) ?? x.specialty, onlineNow: sp.online === '1' || x.onlineNow, visitType: (sp.type as VisitType) ?? x.visitType })); }, [sp.q, sp.specialty, sp.online, sp.type]);
+  const [open, setOpen] = useState(false);
+  const q = useQuery({ queryKey: ['doctors', f], queryFn: () => api.listDoctors({ ...f, pageSize: 50 }) });
+  useEffect(() => { track('search_performed', f as Record<string, unknown>); }, [f]);
+  const active = Object.entries(f).filter(([k, v]) => v !== undefined && !['sort', 'q', 'page', 'pageSize'].includes(k)).length;
+  return (
+    <Screen title={t('search.title')} onRefresh={() => q.refetch()}>
+      <View className="min-h-[52px] flex-row items-center rounded-2xl border border-border bg-surface px-4">
+        <Search size={20} color={colors.ink[400]} />
+        <TextInput value={f.q ?? ''} onChangeText={(v) => setF({ ...f, q: v || undefined })} placeholder={t('search.ph')} accessibilityLabel={t('search.ph')} placeholderTextColor={colors.ink[400]} returnKeyType="search"
+          className="flex-1 px-3 py-3 text-body text-ink-900" style={{ textAlign: fm.locale === 'ar' ? 'right' : 'left', outlineStyle: 'none' } as never} />
+        {f.q ? <Pressable onPress={() => setF({ ...f, q: undefined })} accessibilityLabel={t('a11y.close')} className="h-11 w-11 items-center justify-center"><X size={18} color={colors.ink[400]} /></Pressable> : null}
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        <Chip icon={SlidersHorizontal} label={`${t('common.filters')}${active ? ` · ${fm.num(active)}` : ''}`} selected={active > 0} onPress={() => setOpen(true)} />
+        <Chip label={t('search.onlineNow')} selected={!!f.onlineNow} onPress={() => setF({ ...f, onlineNow: f.onlineNow ? undefined : true })} />
+        <Chip icon={Zap} label={t('search.eyadti')} selected={!!f.eyadtiOnly} onPress={() => setF({ ...f, eyadtiOnly: f.eyadtiOnly ? undefined : true })} />
+        <Chip icon={Video} label={t('visitType.virtualShort')} selected={f.visitType === 'virtual'} onPress={() => setF({ ...f, visitType: f.visitType === 'virtual' ? undefined : 'virtual' })} />
+        <Chip icon={Stethoscope} label={t('visitType.physicalShort')} selected={f.visitType === 'physical'} onPress={() => setF({ ...f, visitType: f.visitType === 'physical' ? undefined : 'physical' })} />
+        {f.specialty ? <Chip icon={X} label={t(`specialty.${f.specialty}`)} selected onPress={() => setF({ ...f, specialty: undefined })} /> : null}
+        {f.area ? <Chip icon={X} label={t(`area.${f.area}`)} selected onPress={() => setF({ ...f, area: undefined })} /> : null}
+      </ScrollView>
+      <View className="flex-row items-center justify-between gap-3">
+        <T w="semibold" accessibilityLiveRegion="polite" className="flex-1 text-sm text-ink-500">{q.data ? t('search.results', { count: q.data.total }).replace(String(q.data.total), fm.num(q.data.total)) : ''}</T>
+        <View className="w-[150px]"><Select value={f.sort} onChange={(v) => setF({ ...f, sort: v as DoctorFilters['sort'] })} label={undefined} options={[{ value: 'soonest', label: t('search.sortSoonest') }, { value: 'price', label: t('search.sortPrice') }, { value: 'rating', label: t('search.sortRating') }]} /></View>
+      </View>
+      <QueryView q={q} skeleton={<ListSkeleton rows={5} />}
+        empty={(d) => d.items.length === 0 ? <EmptyState icon={Search} title={t('search.emptyTitle')} body={t('search.emptyBody')} action={<Button variant="secondary" title={t('common.clearFilters')} onPress={() => setF({ sort: f.sort })} />} /> : null}>
+        {(d) => <View className="gap-3">{d.items.map((doc) => <DoctorCard key={doc.id} d={doc} />)}</View>}
+      </QueryView>
+      <FilterSheet open={open} onClose={() => setOpen(false)} f={f} set={setF} />
+    </Screen>
+  );
+}
+
+/* ───────── 11. Doctor profile ───────── */
+export function DoctorProfileScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>(); const t = useT();
+  const q = useQuery({ queryKey: ['doctor', id], queryFn: () => api.getDoctor(id!) });
+  const d = q.data;
+  return (
+    <Screen back footer={d ? (
+      <View className="flex-row gap-2">
+        {d.fees.virtual != null ? <View className="flex-1"><Button block icon={Video} title={t('doctor.bookVirtual')} onPress={() => router.push({ pathname: '/book/[doctorId]/[step]', params: { doctorId: d.id, step: 'type', type: 'virtual' } })} /></View> : null}
+        {d.fees.physical != null ? <View className="flex-1"><Button block variant="secondary" icon={Stethoscope} title={t('doctor.bookPhysical')} onPress={() => router.push({ pathname: '/book/[doctorId]/[step]', params: { doctorId: d.id, step: 'type', type: 'physical' } })} /></View> : null}
+      </View>
+    ) : undefined}>
+      <QueryView q={q} skeleton={<View className="gap-4"><Skeleton className="h-64 rounded-card" /><Skeleton className="h-28 rounded-card" /></View>}>
+        {(doc) => <DoctorProfileView d={doc} />}
+      </QueryView>
+    </Screen>
+  );
+}
+
+function DoctorProfileView({ d }: { d: Doctor }) {
+  const t = useT(); const f = useFmt();
+  const reviews = useQuery({ queryKey: ['reviews', d.id], queryFn: () => api.getReviews(d.id) });
+  const firstType: VisitType = d.fees.virtual != null ? 'virtual' : 'physical';
+  const slots = useQuery({ queryKey: ['slots-preview', d.id], queryFn: async () => {
+    const out = []; for (let i = 0; i < 4 && out.length < 6; i++) { const day = new Date(); day.setDate(day.getDate() + i); out.push(...(await api.getSlots(d.id, day.toISOString(), firstType)).filter((s) => s.available)); } return out.slice(0, 6);
+  } });
+  useEffect(() => { track('hcp_profile_view', { doctorId: d.id }); }, [d.id]);
+  const reviewsLabel = t('doctor.reviews', { count: d.reviewsCount }).replace(String(d.reviewsCount), f.num(d.reviewsCount));
+  return (
+    <View className="gap-4">
+      <Card className="overflow-hidden p-0">
+        <Gradient kind="hero" style={{ height: 80 }} />
+        <View className="-mt-10 px-5 pb-5">
+          <View className="self-start rounded-full border-4 border-surface"><Avatar name={f.loc(d.name)} size={84} online={d.onlineNow} /></View>
+          <H1 className="mt-3">{f.loc(d.name)}</H1>
+          <T className="text-ink-500">{f.loc(d.title)} · {t(`specialty.${d.specialty}`)} · {t('doctor.years', { n: f.num(d.yearsExperience) })}</T>
+          <View className="mt-3 flex-row flex-wrap gap-1.5">
+            {d.onlineNow ? <Badge tone="online" dot label={t('badges.onlineNow')} /> : null}
+            <Badge tone="verified" icon={ShieldCheck} label={`${t('badges.verified')} · ${t('doctor.syndicate', { no: f.num(d.syndicateNo) })}`} />
+            {d.usesEyadtiErp ? <Badge tone="eyadti" icon={Zap} label={t('badges.eyadti')} /> : null}
+          </View>
+          <View className="mt-3"><RatingStars value={d.rating} count={reviewsLabel} label={t('a11y.rating', { r: d.rating })} /></View>
+          {!d.onlineNow && d.nextAvailable ? <T className="mt-3 text-sm text-ink-500">{t('doctor.offline', { t: f.dateTime(d.nextAvailable) })}</T> : null}
+        </View>
+      </Card>
+      {d.usesEyadtiErp ? <Banner tone="success" icon={Zap} body={t('doctor.erpNote')} /> : null}
+      <View className="flex-row gap-3">
+        {(['virtual', 'physical'] as const).map((type) => (
+          <Card key={type} className={`flex-1 p-4 ${d.fees[type] == null ? 'opacity-60' : ''}`}>
+            {type === 'virtual' ? <Video size={20} color={colors.primary[600]} /> : <Stethoscope size={20} color={colors.primary[600]} />}
+            <T className="mt-2 text-sm text-ink-500">{t(`visitType.${type}`)}</T>
+            <T w="extrabold" className="text-h2">{d.fees[type] != null ? f.money(d.fees[type]!) : '—'}</T>
+            <T className="text-xs text-ink-400">{d.fees[type] != null ? t('doctor.duration', { n: f.num(30) }) : t('booking.notOffered')}</T>
+          </Card>
+        ))}
+      </View>
+      <Card>
+        <T w="extrabold" className="mb-3">{t('doctor.nextSlots')}</T>
+        {slots.isLoading ? <View className="flex-row gap-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-11 w-24" />)}</View> : (
+          <View className="flex-row flex-wrap gap-2">{slots.data?.map((s) => (
+            <Pressable key={s.start} onPress={() => { useApp.getState().resetBooking({ doctorId: d.id, type: firstType, slotStart: s.start }); router.push({ pathname: '/book/[doctorId]/[step]', params: { doctorId: d.id, step: 'slot', type: firstType } }); }} className="min-h-[44px] justify-center rounded-xl border border-border px-3">
+              <T w="semibold" className="text-sm">{f.dateTime(s.start)}</T>
+            </Pressable>
+          ))}</View>
+        )}
+      </Card>
+      <Card>
+        <T w="extrabold">{t('doctor.about')}</T><T className="mt-1.5 text-ink-700">{f.loc(d.about)}</T>
+        <View className="mt-3 flex-row items-center gap-2"><Globe size={16} color={colors.ink[400]} /><T className="text-sm text-ink-500">{t('doctor.languages')}: <T className="text-sm">{d.languages.map((l) => (l === 'ar' ? 'العربية' : 'English')).join(' · ')}</T></T></View>
+        {d.followUp ? <T w="semibold" className="mt-2 text-sm text-primary-700">{d.followUp.visitPrice === 0 ? t('doctor.followUpFree', { days: f.num(d.followUp.visitWithinDays) }) : t('doctor.followUp', { days: f.num(d.followUp.visitWithinDays), price: f.money(d.followUp.visitPrice) })}</T> : null}
+      </Card>
+      {d.clinic ? (
+        <Card>
+          <T w="extrabold">{t('doctor.clinic')}</T>
+          <View className="mt-1 flex-row items-start gap-2"><MapPin size={16} color={colors.primary[600]} style={{ marginTop: 3 }} /><T className="flex-1 text-ink-700">{f.loc(d.clinic.name)} — {f.loc(d.clinic.address)}</T></View>
+          <View accessibilityRole="image" accessibilityLabel={t('doctor.map')} className="mt-3 h-32 items-center justify-center overflow-hidden rounded-xl border border-border bg-primary-50">
+            <View className="absolute inset-x-0 top-1/2 h-3 bg-white/80" /><View className="absolute inset-y-0 start-1/3 w-3 bg-white/80" />
+            <MapPin size={36} color="#fff" fill={colors.primary[600]} />
+          </View>
+          <Pressable onPress={() => openMaps(d.clinic!.lat, d.clinic!.lng)} className="mt-2 min-h-[44px] flex-row items-center gap-1.5 self-start"><Navigation size={16} color={colors.cyan[700]} /><T w="semibold" className="text-sm text-cyan-700">{t('doctor.map')}</T></Pressable>
+        </Card>
+      ) : null}
+      <Card>
+        <T w="extrabold" className="mb-2">{reviewsLabel}</T>
+        {reviews.isLoading ? <Skeleton className="h-20" /> : reviews.data?.map((r, i) => (
+          <View key={i} className={`py-3 ${i ? 'border-t border-border' : ''}`}>
+            <View className="flex-row items-center justify-between"><T w="semibold">{r.name}</T><RatingStars value={r.stars} size={13} label={t('a11y.rating', { r: r.stars })} /></View>
+            <T className="text-sm text-ink-700">{r.text[f.locale]}</T>
+          </View>
+        ))}
+      </Card>
+      <PolicyBlock />
+      <T className="px-1 text-xs text-ink-500">{t('doctor.policyShort')}</T>
+    </View>
+  );
+}
+export { TopBar, useSafeAreaInsets };

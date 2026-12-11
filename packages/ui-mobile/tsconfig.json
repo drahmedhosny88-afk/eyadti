@@ -1,0 +1,1 @@
+{ "extends": "../../apps/mobile/tsconfig.json", "include": ["src", "../../apps/mobile/nativewind-env.d.ts"] }

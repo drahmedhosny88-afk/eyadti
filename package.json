@@ -8,11 +8,22 @@
     "typecheck": "turbo run typecheck",
     "dev:web": "pnpm --filter @eyadti/web dev",
     "dev:mobile": "pnpm --filter @eyadti/mobile start",
-    "storybook": "pnpm --filter @eyadti/web storybook",
-    "screens": "node scripts/screens.mjs"
+    "screens": "node scripts/screens.mjs",
+    "export:mobile-web": "pnpm --filter @eyadti/mobile export:web",
+    "screens:mobile": "node scripts/mobile-screens.mjs",
+    "e2e": "node scripts/e2e.mjs",
+    "e2e:mobile": "node scripts/mobile-e2e.mjs",
+    "i18n:check": "node packages/i18n/scripts/check-keys.mjs"
   },
   "devDependencies": {
     "turbo": "^2.5.0",
     "typescript": "^5.8.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "react": "19.3.0",
+      "react-dom": "19.3.0",
+      "@types/react": "~19.3.0"
+    }
   }
 }

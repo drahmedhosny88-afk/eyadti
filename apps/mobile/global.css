@@ -1,0 +1,12 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink-900: 15 23 42; --ink-500: 100 116 139; --ink-400: 148 163 184;
+  --border: 223 231 236; --bg: 248 251 252; --bg-alt: 243 247 248; --surface: 255 255 255;
+}
+.dark {
+  --ink-900: 226 232 240; --ink-500: 148 163 184; --ink-400: 100 116 139;
+  --border: 34 49 74; --bg: 11 18 32; --bg-alt: 17 26 43; --surface: 19 29 48;
+}
