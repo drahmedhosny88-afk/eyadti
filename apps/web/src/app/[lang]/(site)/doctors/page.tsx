@@ -4,6 +4,7 @@ import { api } from '@eyadti/mocks';
 import { asLocale, getT, lp } from '@/lib/i18n-server';
 import { SiteFooter, SiteHeader } from '@/components/site/chrome';
 import { DirectoryCard, DirectoryFilters, parseFilters } from '@/components/site/directory';
+import { CountrySync } from '@/components/domain';
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const t = getT(asLocale((await params).lang)); return { title: t('web.directory.title'), description: t('web.directory.body') };
@@ -16,7 +17,7 @@ export default async function Directory({ params, searchParams }: { params: Prom
   const qs = (page: number) => { const u = new URLSearchParams(Object.entries(sp).filter(([, v]) => typeof v === 'string') as [string, string][]); u.set('page', String(page)); return `?${u}`; };
   return (
     <>
-      <SiteHeader lang={lang} />
+      <SiteHeader lang={lang} /><CountrySync urlCountry={typeof sp.country === 'string' ? sp.country : undefined} />
       <main id="main" className="mx-auto max-w-6xl px-4 py-10 md:px-6">
         <h1 className="text-[32px]">{t('web.directory.title')}</h1><p className="mt-1 text-ink-500">{t('web.directory.body')}</p>
         <div className="mt-8 grid gap-6 lg:grid-cols-[280px_1fr]">

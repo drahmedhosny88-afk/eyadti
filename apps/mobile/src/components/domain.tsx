@@ -13,11 +13,12 @@ import { api, doctorById } from '@eyadti/mocks';
 import { countryIds, useApp } from '@eyadti/core';
 import { Avatar, Badge, BottomSheet, Button, Card, DirIcon, EmptyState, ErrorState, H1, RatingStars, Skeleton, T, colors, useUi, type TileTone } from '@eyadti/ui-mobile';
 import { useFmt, useNow, useT } from '@/lib/app';
+import { Lungs, PregnantWoman, Skin, Stomach } from './medical-icons';
 
 export const specialtyMeta: Record<SpecialtyId, { icon: LucideIcon; tone: TileTone }> = {
-  general: { icon: Stethoscope, tone: 'teal' }, internal: { icon: Activity, tone: 'tealBlue' }, pediatrics: { icon: Baby, tone: 'blue' },
-  dermatology: { icon: Sparkles, tone: 'amber' }, gynecology: { icon: Flower2, tone: 'rose' }, cardiology: { icon: HeartPulse, tone: 'rose' },
-  chest: { icon: Wind, tone: 'blue' }, gastro: { icon: Pill, tone: 'teal' }, endocrinology: { icon: Droplet, tone: 'amber' }, surgery: { icon: Scissors, tone: 'tealBlue' },
+  general: { icon: Stethoscope, tone: 'teal' }, internal: { icon: Stomach, tone: 'tealBlue' }, pediatrics: { icon: Baby, tone: 'blue' },
+  dermatology: { icon: Skin, tone: 'amber' }, gynecology: { icon: PregnantWoman, tone: 'rose' }, cardiology: { icon: HeartPulse, tone: 'rose' },
+  chest: { icon: Lungs, tone: 'blue' }, gastro: { icon: Pill, tone: 'teal' }, endocrinology: { icon: Droplet, tone: 'amber' }, surgery: { icon: Scissors, tone: 'tealBlue' },
 };
 
 /* ───────── TopBar + Screen ───────── */

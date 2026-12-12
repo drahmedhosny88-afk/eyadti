@@ -1,19 +1,22 @@
 import Link from 'next/link';
 import { QRCodeSVG } from 'qrcode.react';
 import { CalendarCheck, ChevronDown, CreditCard, HeartPulse, Lock, MapPin, ReceiptText, Search, ShieldCheck, Stethoscope, Video, Zap } from 'lucide-react';
-import { api, areaIds, doctors, specialtyIds } from '@eyadti/mocks';
-import { money, num } from '@eyadti/core';
+import { api, areaIds, countryOf, doctors, specialtyIds } from '@eyadti/mocks';
+import { isAvailableCountry, money, num } from '@eyadti/core';
+import { CountrySync } from '@/components/domain';
 import { asLocale, getT, lp } from '@/lib/i18n-server';
 import { SiteFooter, SiteHeader, StoreBadges } from '@/components/site/chrome';
 import { Avatar, Badge, IconTile } from '@/components/ui/static';
 import { specialtyMeta } from '@/components/specialty-meta';
 
-export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
+export default async function Home({ params, searchParams }: { params: Promise<{ lang: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const lang = asLocale((await params).lang); const t = getT(lang); const c = { locale: lang, digits: 'western' as const };
-  const online = (await api.listDoctors({ onlineNow: true, pageSize: 4, country: 'eg' })).items;
+  const urlCountry = (await searchParams).country; const country = isAvailableCountry(urlCountry) ? urlCountry : 'eg';
+  const inCountry = doctors.filter((d) => countryOf(d.clinic?.area) === country);
+  const online = (await api.listDoctors({ onlineNow: true, pageSize: 4, country })).items;
   return (
     <>
-      <SiteHeader lang={lang} dark />
+      <SiteHeader lang={lang} dark /><CountrySync urlCountry={typeof urlCountry === 'string' ? urlCountry : undefined} />
       {/* Hero */}
       <section className="relative overflow-hidden bg-gradient-hero pb-20 pt-32 text-white">
         <div aria-hidden className="absolute -start-24 top-10 h-96 w-96 rounded-full bg-[rgba(45,212,191,.55)] opacity-40 blur-3xl" />
@@ -25,13 +28,14 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             <h1 className="mt-5 text-[40px] font-extrabold leading-[1.15] md:text-[56px]">{t('web.hero.title')}<br /><span className="text-gradient-highlight">{t('web.hero.titleHl')}</span></h1>
             <p className="mt-5 max-w-xl text-lg text-white/80">{t('web.hero.body')}</p>
             <form action={lp(lang, '/doctors')} className="glass mt-8 grid gap-2 rounded-2xl p-2 sm:grid-cols-[1fr_1fr_auto]" role="search">
+              <input type="hidden" name="country" value={country} />
               <label className="sr-only" htmlFor="h-sp">{t('web.hero.specialty')}</label>
               <select id="h-sp" name="specialty" className="min-h-[52px] rounded-xl bg-white px-3 font-semibold text-ink-900 outline-none focus:ring-4 focus:ring-primary-300/50">
-                <option value="">{t('web.hero.anySpecialty')}</option>{specialtyIds.map((s) => <option key={s} value={s}>{t(`specialty.${s}`)}</option>)}
+                <option value="">{t('web.hero.anySpecialty')}</option>{specialtyIds.filter((s) => inCountry.some((d) => d.specialty === s)).map((s) => <option key={s} value={s}>{t(`specialty.${s}`)}</option>)}
               </select>
               <label className="sr-only" htmlFor="h-ar">{t('web.hero.area')}</label>
               <select id="h-ar" name="area" className="min-h-[52px] rounded-xl bg-white px-3 font-semibold text-ink-900 outline-none focus:ring-4 focus:ring-primary-300/50">
-                <option value="">{t('web.hero.anyArea')}</option>{areaIds.map((a) => <option key={a} value={a}>{t(`area.${a}`)}</option>)}
+                <option value="">{t('web.hero.anyArea')}</option>{areaIds.filter((a) => countryOf(a) === country).map((a) => <option key={a} value={a}>{t(`area.${a}`)}</option>)}
               </select>
               <button className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-gradient-brand px-6 font-bold text-white"><Search className="h-5 w-5" aria-hidden />{t('web.hero.search')}</button>
             </form>

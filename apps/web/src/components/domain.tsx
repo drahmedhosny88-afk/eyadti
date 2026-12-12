@@ -11,7 +11,7 @@ import {
 import { addDays, startOfDay } from 'date-fns';
 import type { Appointment, Doctor, PaymentMethod, Slot, SpecialtyId, VisitType } from '@eyadti/types';
 import { api, doctorById } from '@eyadti/mocks';
-import { canJoin, countryIds, policyConfig, useApp } from '@eyadti/core';
+import { canJoin, countryIds, isAvailableCountry, policyConfig, useApp } from '@eyadti/core';
 import { cn } from '@/lib/cn';
 import { useFmt, useHref, useNow } from '@/lib/hooks';
 import { useLang, useT } from '@/lib/providers';
@@ -38,13 +38,31 @@ export function TopBar({ title, back, end, transparent }: { title?: string; back
 }
 
 /* ───────── LanguageToggle ───────── */
+/** Website pages that are server-rendered per country: they carry the country in the URL (?country=) */
+const countryPage = /^(\/en)?(\/doctors|\/specialties\/[^/]+)?\/?$/;
+
+/**
+ * Keeps a server-rendered website page in step with the country chosen in the header:
+ * a ?country= in the URL wins; otherwise the saved choice is added to the URL.
+ */
+export function CountrySync({ urlCountry }: { urlCountry?: string }) {
+  const hydrated = useApp((s) => s.hydrated); const router = useRouter();
+  useEffect(() => {
+    if (!hydrated) return;
+    const saved = useApp.getState().country;
+    if (urlCountry && isAvailableCountry(urlCountry)) { if (urlCountry !== saved) useApp.getState().setCountry(urlCountry); return; }
+    if (saved !== 'eg') { const u = new URL(window.location.href); u.searchParams.set('country', saved); router.replace(u.pathname + u.search); }
+  }, [hydrated, urlCountry, router]);
+  return null;
+}
+
 /** Country selector: filters doctors + sets the phone dialling code. Sits next to the language switch. */
 export function CountrySelect({ light }: { light?: boolean }) {
   const t = useT(); const country = useApp((s) => s.country); const pathname = usePathname(); const router = useRouter();
   const change = (c: 'eg' | 'ly') => {
     useApp.getState().setCountry(c);
     // website directory is server-rendered: carry the country in the URL
-    if (/^(\/en)?\/doctors\/?$/.test(pathname)) { const u = new URL(window.location.href); u.searchParams.set('country', c); router.push(u.pathname + u.search); }
+    if (countryPage.test(pathname)) { const u = new URL(window.location.href); u.searchParams.set('country', c); router.push(u.pathname + u.search); }
   };
   return (
     <label className={cn('relative inline-flex min-h-[44px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-full ps-2 pe-6 text-sm font-semibold', light ? 'text-white hover:bg-white/10' : 'text-ink-700 hover:bg-bg-alt dark:text-ink-900')}>

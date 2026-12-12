@@ -1,3 +1,5 @@
+import { isAvailableCountry } from '@eyadti/core';
+import { CountrySync } from '@/components/domain';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -14,13 +16,14 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const p = await params; const t = getT(asLocale(p.lang)); const sp = t(`specialty.${p.slug}`);
   return { title: t('web.specPage.doctors', { specialty: sp }), description: t('web.specPage.book', { specialty: sp }) };
 }
-export default async function Specialty({ params }: { params: Promise<{ lang: string; slug: string }> }) {
+export default async function Specialty({ params, searchParams }: { params: Promise<{ lang: string; slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const p = await params; const lang = asLocale(p.lang); const t = getT(lang);
+  const urlCountry = (await searchParams).country; const country = isAvailableCountry(urlCountry) ? urlCountry : 'eg';
   if (!(specialtyIds as readonly string[]).includes(p.slug)) notFound();
-  const s = p.slug as SpecialtyId; const res = await api.listDoctors({ specialty: s, country: 'eg' });
+  const s = p.slug as SpecialtyId; const res = await api.listDoctors({ specialty: s, country });
   return (
     <>
-      <SiteHeader lang={lang} />
+      <SiteHeader lang={lang} /><CountrySync urlCountry={typeof urlCountry === 'string' ? urlCountry : undefined} />
       <main id="main" className="mx-auto max-w-6xl px-4 py-10 md:px-6">
         <div className="flex flex-wrap items-center gap-5 rounded-3xl bg-gradient-hero p-8 text-white">
           <IconTile icon={specialtyMeta[s].icon} tone={specialtyMeta[s].tone} size={64} />

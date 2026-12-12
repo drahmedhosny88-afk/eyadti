@@ -4,8 +4,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation } from '@tanstack/react-query';
 import { CheckCircle2 } from 'lucide-react';
-import { api, areaIds, specialtyIds } from '@eyadti/mocks';
-import { isValidEgMobile } from '@eyadti/core';
+import { api, areaIds, countryOf, specialtyIds } from '@eyadti/mocks';
+import { countryIds, isValidEgMobile } from '@eyadti/core';
 import { useT } from '@/lib/providers';
 import { Button } from '@/components/ui/primitives';
 
@@ -23,7 +23,7 @@ export function LeadForm() {
       <label className="block text-sm font-semibold">{t('web.forDoctors.name')}<input className={field} {...register('name')} autoComplete="name" /><Err m={errors.name?.message} /></label>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm font-semibold">{t('web.forDoctors.specialty')}<select className={field} {...register('specialty')}><option value="" />{specialtyIds.map((s) => <option key={s} value={s}>{t(`specialty.${s}`)}</option>)}</select><Err m={errors.specialty?.message} /></label>
-        <label className="block text-sm font-semibold">{t('web.forDoctors.area')}<select className={field} {...register('area')}><option value="" />{areaIds.map((a) => <option key={a} value={a}>{t(`area.${a}`)}</option>)}</select><Err m={errors.area?.message} /></label>
+        <label className="block text-sm font-semibold">{t('web.forDoctors.area')}<select className={field} {...register('area')}><option value="" />{countryIds.map((c) => <optgroup key={c} label={t(`country.${c}`)}>{areaIds.filter((a) => countryOf(a) === c).map((a) => <option key={a} value={a}>{t(`area.${a}`)}</option>)}</optgroup>)}</select><Err m={errors.area?.message} /></label>
       </div>
       <label className="block text-sm font-semibold">{t('web.forDoctors.phone')}<div dir="ltr" className="mt-1 flex overflow-hidden rounded-input bg-white/95 text-ink-900"><span className="flex items-center border-e border-border px-3 font-semibold">+20</span><input type="tel" inputMode="numeric" className="min-h-[48px] flex-1 bg-transparent px-3 outline-none" placeholder="10 1234 5678" {...register('phone')} /></div><Err m={errors.phone?.message} /></label>
       <Button block size="lg" type="submit" loading={m.isPending} variant="white">{t('web.forDoctors.submit')}</Button>

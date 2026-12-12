@@ -771,7 +771,7 @@
     "hero": {
       "title": "Your doctor…",
       "titleHl": "from home or at the clinic",
-      "body": "Book verified doctors across Egypt for a private video visit or an in-clinic appointment. Clear prices, live slots, instant confirmation.",
+      "body": "Book verified doctors across the Arab world for a private video visit or an in-clinic appointment. Clear prices, live slots, instant confirmation.",
       "specialty": "Specialty",
       "area": "Area",
       "anySpecialty": "All specialties",
@@ -905,8 +905,8 @@
       "sticky": "Your booking"
     },
     "seo": {
-      "homeTitle": "Eyadti — Book doctors online or in clinic in Egypt",
-      "homeDesc": "Book verified doctors in Egypt for video or in-clinic visits. Live slots, clear prices, secure payment."
+      "homeTitle": "Eyadti — Book doctors online or in clinic across the Arab world",
+      "homeDesc": "Book verified doctors across the Arab world for video or in-clinic visits. Live slots, clear prices, secure payment."
     }
   },
   "demo": {

@@ -17,20 +17,27 @@ async function flow(name, state, fn) {
 const vis = (l) => l.filter({ visible: true }).last();
 const click = (p, text) => vis(p.getByText(text, { exact: true })).click();
 const see = (p, text) => vis(p.getByText(text)).waitFor({ timeout: 8000 });
-const pickSlot = (p) => vis(p.getByText(/^\d{1,2}:\d{2} (AM|PM)$/)).first().click();
+/** Click the first free slot; if today is fully booked (late in the day), move to the next day */
+const pickSlot = async (p) => {
+  const slot = () => p.locator('[role=button]:not([disabled]):not([aria-disabled="true"])').filter({ hasText: /^\d{1,2}:\d{2} (AM|PM)$/, visible: true }).first();
+  for (let i = 1; i < 7; i++) {
+    try { await slot().waitFor({ timeout: 3000 }); break; } catch { await vis(p.getByText(String(new Date(Date.now() + i * 864e5).getDate()), { exact: true })).click(); }
+  }
+  await slot().click();
+};
 
 await flow('finder-specialty-area-doctor-slot', { signedIn: true, onboarded: true }, async (p) => {
   await p.goto(base + '/doctors'); await see(p, 'Which specialty do you need?'); await click(p, 'Dermatology');
   await see(p, 'Choose the area'); await click(p, 'Nasr City');
   await see(p, 'Choose your doctor'); await see(p, 'Dr. Heba Antar'); await click(p, 'Choose');
-  await see(p, 'Pick a date and time'); await vis(p.getByText(/^\d{1,2}:\d{2} (AM|PM)$/)).waitFor({ timeout: 8000 }); await pickSlot(p); await click(p, 'Continue');
+  await see(p, 'Pick a date and time'); await pickSlot(p); await click(p, 'Continue');
   await see(p, 'Booking summary');
 });
 await flow('guest-book-signin-return', { signedIn: false, onboarded: true }, async (p) => {
   await p.goto(base + '/welcome'); await click(p, 'Browse as guest'); await see(p, 'Book a doctor');
   await p.goto(base + '/doctor/d1'); await click(p, 'Book video visit');
   await see(p, 'How would you like to see the doctor?'); await click(p, 'Continue');
-  await see(p, 'Choose a date and time'); await vis(p.getByText(/^\d{1,2}:\d{2} (AM|PM)$/)).waitFor({ timeout: 8000 }); await pickSlot(p); await click(p, 'Continue');
+  await see(p, 'Choose a date and time'); await pickSlot(p); await click(p, 'Continue');
   await see(p, 'Sign in to book'); await p.getByText('Continue with phone').last().click();
   await vis(p.getByLabel('Mobile number')).fill('1012345678'); await click(p, 'Send code');
   await see(p, 'Enter the code'); await p.keyboard.type('123456');
@@ -48,14 +55,14 @@ await flow('triage-red-flag', { signedIn: true, onboarded: true }, async (p) => 
 });
 await flow('virtual-card-success', { signedIn: true, onboarded: true }, async (p) => {
   await p.goto(base + '/book/d1/type?type=virtual'); await click(p, 'Continue');
-  await vis(p.getByText(/^\d{1,2}:\d{2} (AM|PM)$/)).waitFor({ timeout: 8000 }); await pickSlot(p); await click(p, 'Continue');
+  await pickSlot(p); await click(p, 'Continue');
   await click(p, 'Continue to payment');
   await vis(p.getByLabel('Card number')).fill('4242 4242 4242 4242'); await vis(p.getByText(/^Pay EGP/)).click();
   await see(p, "You're booked!");
 });
 await flow('payment-declined', { signedIn: true, onboarded: true }, async (p) => {
   await p.goto(base + '/book/d1/type?type=virtual'); await click(p, 'Continue');
-  await vis(p.getByText(/^\d{1,2}:\d{2} (AM|PM)$/)).waitFor({ timeout: 8000 }); await pickSlot(p); await click(p, 'Continue');
+  await pickSlot(p); await click(p, 'Continue');
   await click(p, 'Continue to payment'); await vis(p.getByLabel('Card number')).fill('4000 0000 0000 0002'); await vis(p.getByText(/^Pay EGP/)).click();
   await see(p, 'Payment didn'); await click(p, 'Try again');
 });

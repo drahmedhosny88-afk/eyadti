@@ -14,18 +14,27 @@ async function flow(name, fn) {
 }
 const signIn = (p) => p.addInitScript(() => { if (!localStorage.getItem('eyadti-app')) localStorage.setItem('eyadti-app', JSON.stringify({ signedIn: true, onboarded: true, booking: {} })); });
 
+/** Click the first free slot; if today is fully booked (late in the day), move to the next day */
+async function pickSlot(p, scope = '') {
+  const slots = p.locator(`${scope}button[aria-pressed]:not([disabled])`);
+  for (let i = 1; i < 7; i++) {
+    try { await slots.first().waitFor({ timeout: 2500 }); break; } catch { await p.locator('[role=listbox] [role=option]').nth(i).click(); }
+  }
+  await slots.first().click();
+}
+
 await flow('finder-specialty-area-doctor-slot', async (p) => {
   await signIn(p); await p.goto(B + '/en/app/doctors'); await p.getByText('7 doctors').first().waitFor(); await p.waitForTimeout(500); await p.getByRole('button', { name: /Dermatology/ }).click(); await p.getByText('Choose the area').waitFor();
   await p.getByRole('button', { name: /Nasr City/ }).click(); await p.getByText('Dr. Heba Antar').first().waitFor();
   await p.getByRole('button', { name: 'Choose' }).click(); await p.getByText('Pick a date and time').waitFor();
-  await p.locator('section button[aria-pressed]:not([disabled])').first().click(); await p.getByRole('button', { name: 'Continue' }).click();
+  await pickSlot(p, 'section '); await p.getByRole('button', { name: 'Continue' }).click();
   await p.waitForURL('**/book/d1/summary**'); await p.getByText('Booking summary').first().waitFor();
 });
 await flow('10-guest-book-signin-return', async (p) => {
   await p.goto(B + '/en/app/welcome'); await p.getByRole('button', { name: 'Browse as guest' }).click();
   await p.waitForURL('**/app/doctors'); await p.goto(B + '/en/app/doctors/d1');
   await p.getByRole('link', { name: 'Book video visit' }).click(); await p.getByRole('button', { name: 'Continue' }).click();
-  await p.locator('button[aria-pressed]:not([disabled])').first().click(); await p.getByRole('button', { name: 'Continue' }).click();
+  await pickSlot(p); await p.getByRole('button', { name: 'Continue' }).click();
   await p.getByText('Sign in to book').first().waitFor();
   await p.getByRole('dialog').getByRole('button', { name: 'Continue with phone' }).click();
   await p.getByLabel('Mobile number').fill('1012345678'); await p.getByRole('button', { name: 'Send code' }).click();
@@ -48,7 +57,7 @@ await flow('1-triage-red-flag', async (p) => {
 });
 async function toPayment(p) {
   await signIn(p); await p.goto(B + '/en/app/book/d1/type?type=virtual'); await p.getByRole('button', { name: 'Continue' }).click();
-  await p.locator('button[aria-pressed]:not([disabled])').first().click(); await p.getByRole('button', { name: 'Continue' }).click();
+  await pickSlot(p); await p.getByRole('button', { name: 'Continue' }).click();
   await p.getByRole('button', { name: 'Continue to payment' }).click(); await p.waitForURL('**/payment');
 }
 await flow('virtual-card-success', async (p) => {
@@ -69,7 +78,7 @@ await flow('3-slot-taken', async (p) => {
   await signIn(p); await p.goto(B + '/en/app/account/dev'); await p.getByRole('switch', { name: /slot taken/ }).click();
   await p.getByRole('link', { name: 'Doctors' }).first().click(); await p.goto(B + '/en/app/doctors/d1');
   await p.getByRole('link', { name: 'Book video visit' }).click(); await p.getByRole('button', { name: 'Continue' }).click();
-  await p.locator('button[aria-pressed]:not([disabled])').first().click(); await p.getByRole('button', { name: 'Continue' }).click();
+  await pickSlot(p); await p.getByRole('button', { name: 'Continue' }).click();
   await p.getByRole('button', { name: 'Continue to payment' }).click(); await p.getByText('that slot was just taken').waitFor(); await p.waitForURL('**/slot');
 });
 await flow('6-cancel-refund-preview', async (p) => {
@@ -93,7 +102,7 @@ await flow('7-doctor-no-show', async (p) => {
 });
 await flow('ar-booking-rtl', async (p) => {
   await signIn(p); await p.goto(B + '/app/book/d1/type?type=virtual'); await p.getByRole('button', { name: 'متابعة' }).click();
-  await p.locator('button[aria-pressed]:not([disabled])').first().click(); await p.getByRole('button', { name: 'متابعة' }).click();
+  await pickSlot(p); await p.getByRole('button', { name: 'متابعة' }).click();
   await p.getByText('سياسة الإلغاء والاسترداد').waitFor(); await p.screenshot({ path: OUT + '14-summary.ar.mobile.png', fullPage: true });
 });
 await browser.close();
