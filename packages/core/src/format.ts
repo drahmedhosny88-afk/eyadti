@@ -52,10 +52,17 @@ export function countdown(ms: number, c: FormatCtx) {
   return toDigits(out, c.digits);
 }
 
-/** Egyptian mobile: +20 1X XXXX XXXX */
-export function formatPhone(local: string) {
+/** Dialling code + example per country */
+export const phoneCountry = {
+  eg: { code: '+20', flag: '🇪🇬', example: '10 1234 5678' },
+  ly: { code: '+218', flag: '🇱🇾', example: '91 234 5678' },
+} as const;
+/** Egyptian mobile: +20 1X XXXX XXXX · Libyan mobile: +218 9X XXX XXXX */
+export function formatPhone(local: string, country: 'eg' | 'ly' = 'eg') {
   const d = local.replace(/\D/g, '').replace(/^0/, '');
-  const p = [d.slice(0, 2), d.slice(2, 6), d.slice(6, 10)].filter(Boolean);
-  return `+20 ${p.join(' ')}`.trim();
+  const p = country === 'ly' ? [d.slice(0, 2), d.slice(2, 5), d.slice(5, 9)] : [d.slice(0, 2), d.slice(2, 6), d.slice(6, 10)];
+  return `${phoneCountry[country].code} ${p.filter(Boolean).join(' ')}`.trim();
 }
 export const isValidEgMobile = (local: string) => /^1[0125]\d{8}$/.test(local.replace(/\D/g, '').replace(/^0/, ''));
+export const isValidLyMobile = (local: string) => /^9[1-5]\d{7}$/.test(local.replace(/\D/g, '').replace(/^0/, ''));
+export const isValidMobile = (local: string, country: 'eg' | 'ly' = 'eg') => (country === 'ly' ? isValidLyMobile(local) : isValidEgMobile(local));

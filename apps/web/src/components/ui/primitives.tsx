@@ -89,13 +89,13 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
   });
 
 /* ───────── PhoneInput (+20) ───────── */
-export const PhoneInput = forwardRef<HTMLInputElement, InputProps>(function PhoneInput({ label, error, hint, id, className, ...p }, ref) {
+export const PhoneInput = forwardRef<HTMLInputElement, InputProps & { code?: string; flag?: string }>(function PhoneInput({ label, error, hint, id, className, code = '+20', flag = '🇪🇬', placeholder = '10 1234 5678', ...p }, ref) {
   const autoId = useId(); const iid = id ?? autoId;
   return (
     <Field label={label} error={error} hint={hint} htmlFor={iid}>
       <div dir="ltr" className={cn('flex items-stretch overflow-hidden rounded-input border border-border bg-bg-alt focus-within:border-primary-600 focus-within:bg-surface focus-within:shadow-ring', error && 'border-danger')}>
-        <span className="flex items-center gap-1.5 border-e border-border px-3 text-body font-semibold text-ink-900"><span aria-hidden>🇪🇬</span>+20</span>
-        <input ref={ref} id={iid} type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="10 1234 5678" aria-invalid={!!error || undefined}
+        <span className="flex items-center gap-1.5 border-e border-border px-3 text-body font-semibold text-ink-900"><span aria-hidden>{flag}</span>{code}</span>
+        <input ref={ref} id={iid} type="tel" inputMode="numeric" autoComplete="tel-national" placeholder={placeholder} aria-invalid={!!error || undefined}
           className={cn('min-h-[48px] flex-1 bg-transparent px-3 text-body tracking-wide outline-none placeholder:text-ink-400', className)} {...p} />
       </div>
     </Field>

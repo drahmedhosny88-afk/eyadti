@@ -177,7 +177,7 @@
     "phoneTitle": "رقم موبايلك إيه؟",
     "phoneBody": "هنبعتلك كود من ٦ أرقام في رسالة SMS.",
     "phoneLabel": "رقم الموبايل",
-    "phoneInvalid": "اكتب رقم موبايل مصري صحيح",
+    "phoneInvalid": "اكتب رقم موبايل صحيح",
     "sendCode": "إرسال الكود",
     "otpTitle": "اكتب الكود",
     "otpBody": "بعتنا الكود على {{phone}}",
@@ -932,5 +932,10 @@
     "countOne": "طبيب واحد",
     "insideEgypt": "داخل مصر",
     "outsideEgypt": "خارج مصر"
+  },
+  "country": {
+    "label": "الدولة",
+    "eg": "مصر",
+    "ly": "ليبيا"
   }
 }

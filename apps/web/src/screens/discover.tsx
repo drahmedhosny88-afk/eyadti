@@ -7,7 +7,7 @@ import {
   ArrowRight, Bell, CalendarClock, ClipboardList, Globe, HeartPulse, Languages, MapPin, Navigation, Search, ShieldCheck, SlidersHorizontal, Star, Stethoscope, Video, X, Zap,
 } from 'lucide-react';
 import type { AreaId, Doctor, DoctorFilters, SpecialtyId, VisitType } from '@eyadti/types';
-import { api, areaIds, doctorById, isAbroad, specialtyIds } from '@eyadti/mocks';
+import { api, areaIds, countryOf, doctorById, specialtyIds } from '@eyadti/mocks';
 import { canJoin, durations, redFlags, severities, symptoms, track, triageResult, useApp, type RedFlag, type TriageAnswers } from '@eyadti/core';
 import { cn } from '@/lib/cn';
 import { useFmt, useHref, useNow } from '@/lib/hooks';
@@ -15,7 +15,7 @@ import { useLang, useT } from '@/lib/providers';
 import { Avatar, Badge, Banner, Button, Card, Chip, IconTile, RatingStars, Skeleton } from '@/components/ui/primitives';
 import { BottomSheet } from '@/components/ui/overlays';
 import { EmptyState, ErrorState, ListSkeleton, QueryView } from '@/components/ui/states';
-import { DoctorCard, EmergencyBanner, LanguageToggle, PolicyBlock, ProfileSwitcher, SectionHeader, SlotPicker, specialtyMeta, StepProgress, TopBar } from '@/components/domain';
+import { CountrySelect, DoctorCard, EmergencyBanner, LanguageToggle, PolicyBlock, ProfileSwitcher, SectionHeader, SlotPicker, specialtyMeta, StepProgress, TopBar } from '@/components/domain';
 
 /* ───────── 8. Home ───────── */
 export function HomeScreen() {
@@ -23,7 +23,8 @@ export function HomeScreen() {
   const signedIn = useApp((s) => s.signedIn); const medicalSkipped = useApp((s) => s.medicalSkipped);
   const me = useQuery({ queryKey: ['me'], queryFn: api.getMe, enabled: signedIn });
   const appts = useQuery({ queryKey: ['appointments'], queryFn: api.listAppointments, enabled: signedIn });
-  const online = useQuery({ queryKey: ['doctors', { onlineNow: true }], queryFn: () => api.listDoctors({ onlineNow: true }) });
+  const country = useApp((st) => st.country);
+  const online = useQuery({ queryKey: ['doctors', { onlineNow: true, country }], queryFn: () => api.listDoctors({ onlineNow: true, country }) });
   const notifs = useQuery({ queryKey: ['notifications'], queryFn: api.listNotifications });
   const [q, setQ] = useState('');
   const hydrated = useApp((s) => s.hydrated); const guest = useApp((s) => s.guest);
@@ -221,7 +222,7 @@ export function FilterSheet({ open, onClose, f, set }: { open: boolean; onClose:
       <Group title={t('search.specialty')}>{specialtyIds.map((s) => <Chip key={s} selected={d.specialty === s} onClick={() => setD({ ...d, specialty: d.specialty === s ? undefined : s })}>{t(`specialty.${s}`)}</Chip>)}</Group>
       <Group title={t('search.visitType')}>{(['virtual', 'physical'] as const).map((v) => <Chip key={v} selected={d.visitType === v} onClick={() => setD({ ...d, visitType: d.visitType === v ? undefined : v })}>{t(`visitType.${v}`)}</Chip>)}</Group>
       <Group title={t('search.price')}>{[300, 500, 700, 900].map((p) => <Chip key={p} selected={d.priceMax === p} onClick={() => setD({ ...d, priceMax: d.priceMax === p ? undefined : p })}>{t('search.priceUpTo', { p: fm.money(p) })}</Chip>)}</Group>
-      <Group title={t('search.area')}>{areaIds.map((a) => <Chip key={a} selected={d.area === a} onClick={() => setD({ ...d, area: d.area === a ? undefined : a })}>{t(`area.${a}`)}</Chip>)}</Group>
+      <Group title={t('search.area')}>{areaIds.filter((a) => countryOf(a) === useApp.getState().country).map((a) => <Chip key={a} selected={d.area === a} onClick={() => setD({ ...d, area: d.area === a ? undefined : a })}>{t(`area.${a}`)}</Chip>)}</Group>
       <Group title={t('search.language')}>{(['ar', 'en'] as const).map((l) => <Chip key={l} icon={Languages} selected={d.language === l} onClick={() => setD({ ...d, language: d.language === l ? undefined : l })}>{l === 'ar' ? 'العربية' : 'English'}</Chip>)}</Group>
       <Group title={t('search.rating')}>{[4, 4.5].map((r) => <Chip key={r} icon={Star} selected={d.minRating === r} onClick={() => setD({ ...d, minRating: d.minRating === r ? undefined : r })}>{t('search.ratingMin', { r: fm.num(r) })}</Chip>)}</Group>
       <Group title={t('search.onlineNow')}><Chip selected={!!d.onlineNow} onClick={() => setD({ ...d, onlineNow: d.onlineNow ? undefined : true })}>{t('badges.onlineNow')}</Chip><Chip icon={Zap} selected={!!d.eyadtiOnly} onClick={() => setD({ ...d, eyadtiOnly: d.eyadtiOnly ? undefined : true })}>{t('search.eyadti')}</Chip></Group>
@@ -238,8 +239,10 @@ type Finder = { specialty?: SpecialtyId; area?: AreaId | 'all'; doctorId?: strin
 export function SearchScreen() {
   const t = useT(); const fm = useFmt(); const href = useHref(); const router = useRouter(); const sp = useSearchParams();
   const [st, setSt] = useState<Finder>(() => ({ specialty: (sp.get('specialty') as SpecialtyId) ?? undefined, area: (sp.get('area') as AreaId) ?? undefined, q: sp.get('q') ?? undefined }));
-  const all = useQuery({ queryKey: ['doctors', 'all'], queryFn: () => api.listDoctors({ pageSize: 200 }) });
+  const country = useApp((s) => s.country);
+  const all = useQuery({ queryKey: ['doctors', 'all', country], queryFn: () => api.listDoctors({ pageSize: 200, country }) });
   const docs = all.data?.items ?? [];
+  useEffect(() => { if (st.area && st.area !== 'all' && countryOf(st.area) !== country) setSt((x) => ({ specialty: x.specialty })); }, [country, st.area]);
   const step = !st.specialty ? 0 : !st.area ? 1 : !st.doctorId ? 2 : 3;
   useEffect(() => { track('search_performed', { ...st, step } as Record<string, unknown>); }, [st, step]);
   const inSpec = docs.filter((d) => d.specialty === st.specialty);
@@ -259,7 +262,7 @@ export function SearchScreen() {
   const option = 'flex min-h-[56px] w-full items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 text-start hover:border-primary-600';
   return (
     <div className="px-4 md:px-0">
-      <TopBar title={t('finder.title')} />
+      <TopBar title={t('finder.title')} end={<CountrySelect />} />
       <div className="space-y-4 pt-2">
         <StepProgress steps={steps} current={step} />
         {crumbs.length > 0 && (
@@ -282,14 +285,10 @@ export function SearchScreen() {
               <section aria-labelledby="fq"><h2 id="fq" className="mb-3 text-h2">{t('finder.q2')}</h2>
                 <div className="grid gap-2 sm:grid-cols-2">
                   <button onClick={() => setSt({ ...st, area: 'all' })} className={option}><span className="flex items-center gap-3"><Globe className="h-5 w-5 text-primary-600" aria-hidden /><span className="font-bold">{t('finder.allAreas')}</span></span><span className="whitespace-nowrap text-sm text-ink-500">{t(inSpec.length === 1 ? 'finder.countOne' : 'finder.count', { n: fm.num(inSpec.length) })}</span></button>
-                </div>
-                {([['insideEgypt', areaList.filter((x) => !isAbroad(x.a))], ['outsideEgypt', areaList.filter((x) => isAbroad(x.a))]] as const).map(([g, items]) => items.length > 0 && (
-                  <div key={g} className="mt-4"><h3 className="mb-2 flex items-center gap-2 text-sm font-bold text-ink-500"><Globe className="h-4 w-4" aria-hidden />{t(`finder.${g}`)}</h3>
-                    <div className="grid gap-2 sm:grid-cols-2">{items.map(({ a, n, b }) => <button key={a} onClick={() => setSt({ ...st, area: a })} className={option}>
-                      <span className="flex items-center gap-3"><MapPin className="h-5 w-5 text-primary-600" aria-hidden /><span className="font-bold">{t(`area.${a}`)}</span></span>
-                      <span className="whitespace-nowrap text-end text-sm text-ink-500">{t(n === 1 ? 'finder.countOne' : 'finder.count', { n: fm.num(n) })}{b > 0 && <span className="block text-xs text-success-700">{t('finder.bookable', { n: fm.num(b) })}</span>}</span></button>)}</div>
-                  </div>))}
-              </section>
+                  {areaList.map(({ a, n, b }) => <button key={a} onClick={() => setSt({ ...st, area: a })} className={option}>
+                    <span className="flex items-center gap-3"><MapPin className="h-5 w-5 text-primary-600" aria-hidden /><span className="font-bold">{t(`area.${a}`)}</span></span>
+                    <span className="whitespace-nowrap text-end text-sm text-ink-500">{t(n === 1 ? 'finder.countOne' : 'finder.count', { n: fm.num(n) })}{b > 0 && <span className="block text-xs text-success-700">{t('finder.bookable', { n: fm.num(b) })}</span>}</span></button>)}
+                </div></section>
             )}
             {step === 2 && (
               <section aria-labelledby="fq" className="space-y-3"><h2 id="fq" className="text-h2">{t('finder.q3')}</h2>

@@ -5,10 +5,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Bell, CalendarClock, Check, ClipboardList, Globe, HeartPulse, Languages, MapPin, Navigation, Search, ShieldCheck, SlidersHorizontal, Star, Stethoscope, Video, X, Zap } from 'lucide-react-native';
 import type { AreaId, Doctor, DoctorFilters, SpecialtyId, VisitType } from '@eyadti/types';
-import { api, areaIds, doctorById, isAbroad, specialtyIds } from '@eyadti/mocks';
+import { api, areaIds, countryOf, doctorById, specialtyIds } from '@eyadti/mocks';
 import { canJoin, durations, redFlags, severities, symptoms, track, triageResult, useApp, type RedFlag, type TriageAnswers } from '@eyadti/core';
 import { Avatar, Badge, Banner, BottomSheet, Button, Card, Chip, DirIcon, EmptyState, Gradient, H1, H2, IconTile, RatingStars, Section, Select, Skeleton, StepProgress, T, colors } from '@eyadti/ui-mobile';
-import { DoctorCard, EmergencyBanner, LanguageToggle, ListSkeleton, PolicyBlock, ProfileSwitcher, QueryView, Screen, SlotPicker, TopBar, openMaps, specialtyMeta } from '@/components/domain';
+import { CountrySelect, DoctorCard, EmergencyBanner, LanguageToggle, ListSkeleton, PolicyBlock, ProfileSwitcher, QueryView, Screen, SlotPicker, TopBar, openMaps, specialtyMeta } from '@/components/domain';
 import { useFmt, useNow, useT } from '@/lib/app';
 
 const SeeAll = ({ to }: { to: string }) => { const t = useT(); return <Pressable onPress={() => router.push(to as never)} className="min-h-[44px] justify-center"><T w="semibold" className="text-sm text-cyan-700">{t('common.seeAll')}</T></Pressable>; };
@@ -19,7 +19,8 @@ export function HomeScreen() {
   const signedIn = useApp((s) => s.signedIn); const guest = useApp((s) => s.guest); const medicalSkipped = useApp((s) => s.medicalSkipped);
   const me = useQuery({ queryKey: ['me'], queryFn: api.getMe, enabled: signedIn });
   const appts = useQuery({ queryKey: ['appointments'], queryFn: api.listAppointments, enabled: signedIn });
-  const online = useQuery({ queryKey: ['doctors', { onlineNow: true }], queryFn: () => api.listDoctors({ onlineNow: true }) });
+  const country = useApp((st) => st.country);
+  const online = useQuery({ queryKey: ['doctors', { onlineNow: true, country }], queryFn: () => api.listDoctors({ onlineNow: true, country }) });
   const notifs = useQuery({ queryKey: ['notifications'], queryFn: api.listNotifications });
   const [q, setQ] = useState('');
   const upcoming = appts.data?.find((a) => ['confirmed', 'checked_in', 'pending_payment'].includes(a.status) && new Date(a.start).getTime() > now - 3600e3);
@@ -185,7 +186,7 @@ export function FilterSheet({ open, onClose, f, set }: { open: boolean; onClose:
         <Group title={t('search.specialty')}>{specialtyIds.map((s) => <Chip key={s} label={t(`specialty.${s}`)} selected={d.specialty === s} onPress={() => setD({ ...d, specialty: d.specialty === s ? undefined : s })} />)}</Group>
         <Group title={t('search.visitType')}>{(['virtual', 'physical'] as const).map((v) => <Chip key={v} label={t(`visitType.${v}`)} selected={d.visitType === v} onPress={() => setD({ ...d, visitType: d.visitType === v ? undefined : v })} />)}</Group>
         <Group title={t('search.price')}>{[300, 500, 700, 900].map((p) => <Chip key={p} label={t('search.priceUpTo', { p: fm.money(p) })} selected={d.priceMax === p} onPress={() => setD({ ...d, priceMax: d.priceMax === p ? undefined : p })} />)}</Group>
-        <Group title={t('search.area')}>{areaIds.map((a) => <Chip key={a} label={t(`area.${a}`)} selected={d.area === a} onPress={() => setD({ ...d, area: d.area === a ? undefined : a })} />)}</Group>
+        <Group title={t('search.area')}>{areaIds.filter((a) => countryOf(a) === useApp.getState().country).map((a) => <Chip key={a} label={t(`area.${a}`)} selected={d.area === a} onPress={() => setD({ ...d, area: d.area === a ? undefined : a })} />)}</Group>
         <Group title={t('search.language')}>{(['ar', 'en'] as const).map((l) => <Chip key={l} icon={Languages} label={l === 'ar' ? 'العربية' : 'English'} selected={d.language === l} onPress={() => setD({ ...d, language: d.language === l ? undefined : l })} />)}</Group>
         <Group title={t('search.rating')}>{[4, 4.5].map((r) => <Chip key={r} icon={Star} label={t('search.ratingMin', { r: fm.num(r) })} selected={d.minRating === r} onPress={() => setD({ ...d, minRating: d.minRating === r ? undefined : r })} />)}</Group>
         <Group title={t('search.onlineNow')}><Chip label={t('badges.onlineNow')} selected={!!d.onlineNow} onPress={() => setD({ ...d, onlineNow: d.onlineNow ? undefined : true })} /><Chip icon={Zap} label={t('search.eyadti')} selected={!!d.eyadtiOnly} onPress={() => setD({ ...d, eyadtiOnly: d.eyadtiOnly ? undefined : true })} /></Group>
@@ -204,8 +205,10 @@ export function SearchScreen() {
   const t = useT(); const fm = useFmt(); const sp = useLocalSearchParams<{ q?: string; specialty?: string; area?: string }>();
   const [st, setSt] = useState<Finder>({ specialty: sp.specialty as SpecialtyId | undefined, area: sp.area as AreaId | undefined, q: sp.q });
   useEffect(() => { if (sp.specialty) setSt({ specialty: sp.specialty as SpecialtyId, area: sp.area as AreaId | undefined }); }, [sp.specialty, sp.area]);
-  const all = useQuery({ queryKey: ['doctors', 'all'], queryFn: () => api.listDoctors({ pageSize: 200 }) });
+  const country = useApp((s) => s.country);
+  const all = useQuery({ queryKey: ['doctors', 'all', country], queryFn: () => api.listDoctors({ pageSize: 200, country }) });
   const docs = all.data?.items ?? [];
+  useEffect(() => { if (st.area && st.area !== 'all' && countryOf(st.area) !== country) setSt((x) => ({ specialty: x.specialty })); }, [country, st.area]);
   const step = !st.specialty ? 0 : !st.area ? 1 : !st.doctorId ? 2 : 3;
   useEffect(() => { track('search_performed', { ...st, step } as Record<string, unknown>); }, [st, step]);
   const inSpec = docs.filter((d) => d.specialty === st.specialty);
@@ -228,7 +231,7 @@ export function SearchScreen() {
     </Pressable>
   );
   return (
-    <Screen title={t('finder.title')} onRefresh={() => all.refetch()} footer={step === 3 && doctor ? (
+    <Screen title={t('finder.title')} end={<CountrySelect />} onRefresh={() => all.refetch()} footer={step === 3 && doctor ? (
       <Button block size="lg" title={t('common.continue')} disabled={!slot} onPress={() => { useApp.getState().resetBooking({ doctorId: doctor.id, type, slotStart: slot }); router.push({ pathname: '/book/[doctorId]/[step]', params: { doctorId: doctor.id, step: 'summary', type } }); }} />
     ) : undefined}>
       <StepProgress total={4} current={step} label={t('common.step', { n: step + 1, total: 4 })} />
@@ -242,11 +245,8 @@ export function SearchScreen() {
           </View> : null}
           {step === 1 ? <View className="gap-2"><H2>{t('finder.q2')}</H2>
             <Option onPress={() => setSt({ ...st, area: 'all' })} icon={<Globe size={20} color={colors.primary[600]} />} label={t('finder.allAreas')} end={<T className="text-sm text-ink-500">{t(inSpec.length === 1 ? 'finder.countOne' : 'finder.count', { n: fm.num(inSpec.length) })}</T>} />
-            {([['insideEgypt', areaList.filter((x) => !isAbroad(x.a))], ['outsideEgypt', areaList.filter((x) => isAbroad(x.a))]] as const).map(([g, items]) => items.length ? (
-              <View key={g} className="mt-2 gap-2"><T w="bold" className="text-sm text-ink-500">{t(`finder.${g}`)}</T>
-                {items.map(({ a, n, b }) => <Option key={a} onPress={() => setSt({ ...st, area: a })} icon={<MapPin size={20} color={colors.primary[600]} />} label={t(`area.${a}`)}
-                  end={<View className="items-end"><T className="text-sm text-ink-500">{t(n === 1 ? 'finder.countOne' : 'finder.count', { n: fm.num(n) })}</T>{b ? <T className="text-xs text-success-700">{t('finder.bookable', { n: fm.num(b) })}</T> : null}</View>} />)}
-              </View>) : null)}
+            {areaList.map(({ a, n, b }) => <Option key={a} onPress={() => setSt({ ...st, area: a })} icon={<MapPin size={20} color={colors.primary[600]} />} label={t(`area.${a}`)}
+              end={<View className="items-end"><T className="text-sm text-ink-500">{t(n === 1 ? 'finder.countOne' : 'finder.count', { n: fm.num(n) })}</T>{b ? <T className="text-xs text-success-700">{t('finder.bookable', { n: fm.num(b) })}</T> : null}</View>} />)}
           </View> : null}
           {step === 2 ? <View className="gap-3"><H2>{t('finder.q3')}</H2>
             <View className="min-h-[52px] flex-row items-center rounded-2xl border border-border bg-surface px-4">

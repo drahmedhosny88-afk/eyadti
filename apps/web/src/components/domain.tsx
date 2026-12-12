@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { addDays, startOfDay } from 'date-fns';
 import type { Appointment, Doctor, PaymentMethod, Slot, SpecialtyId, VisitType } from '@eyadti/types';
-import { api, doctorById } from '@eyadti/mocks';
+import { api, countryIds, doctorById } from '@eyadti/mocks';
 import { canJoin, policyConfig, useApp } from '@eyadti/core';
 import { cn } from '@/lib/cn';
 import { useFmt, useHref, useNow } from '@/lib/hooks';
@@ -38,12 +38,35 @@ export function TopBar({ title, back, end, transparent }: { title?: string; back
 }
 
 /* ───────── LanguageToggle ───────── */
+/** Country selector: filters doctors + sets the phone dialling code. Sits next to the language switch. */
+export function CountrySelect({ light }: { light?: boolean }) {
+  const t = useT(); const country = useApp((s) => s.country); const pathname = usePathname(); const router = useRouter();
+  const change = (c: 'eg' | 'ly') => {
+    useApp.getState().setCountry(c);
+    // website directory is server-rendered: carry the country in the URL
+    if (/^(\/en)?\/doctors\/?$/.test(pathname)) { const u = new URL(window.location.href); u.searchParams.set('country', c); router.push(u.pathname + u.search); }
+  };
+  return (
+    <label className={cn('relative inline-flex min-h-[44px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-full ps-2 pe-6 text-sm font-semibold', light ? 'text-white hover:bg-white/10' : 'text-ink-700 hover:bg-bg-alt dark:text-ink-900')}>
+      <MapPin className="h-4 w-4 flex-none" aria-hidden />
+      <span className="sr-only">{t('country.label')}</span>
+      <select value={country} onChange={(e) => change(e.target.value as 'eg' | 'ly')} aria-label={t('country.label')} className="cursor-pointer appearance-none bg-transparent outline-none">
+        {countryIds.map((c) => <option key={c} value={c} className="text-ink-900">{t(`country.${c}`)}</option>)}
+      </select>
+      <ChevronDown className="pointer-events-none absolute end-2 h-3.5 w-3.5" aria-hidden />
+    </label>
+  );
+}
+
 export function LanguageToggle({ light, className }: { light?: boolean; className?: string }) {
+  return <span className={cn('inline-flex flex-nowrap items-center', className)}><CountrySelect light={light} /><LangSwitch light={light} /></span>;
+}
+function LangSwitch({ light }: { light?: boolean }) {
   const lang = useLang(); const pathname = usePathname(); const t = useT();
   const target = lang === 'ar' ? `/en${pathname === '/' ? '' : pathname}` : pathname.replace(/^\/en/, '') || '/';
   return (
     <a href={target} hrefLang={lang === 'ar' ? 'en' : 'ar'} aria-label={t('a11y.langToggle')} onClick={() => useApp.getState().setLocale(lang === 'ar' ? 'en' : 'ar')}
-      className={cn('inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-sm font-semibold', light ? 'text-white hover:bg-white/10' : 'text-ink-700 hover:bg-bg-alt dark:text-ink-900', className)}>
+      className={cn('inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-full px-2 text-sm font-semibold', light ? 'text-white hover:bg-white/10' : 'text-ink-700 hover:bg-bg-alt dark:text-ink-900')}>
       <Globe className="h-4 w-4" aria-hidden />{lang === 'ar' ? 'English' : 'العربية'}
     </a>
   );

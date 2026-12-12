@@ -114,6 +114,7 @@ export const api = {
     if (f.visitType) list = list.filter((d) => d.fees[f.visitType!] != null);
     if (f.priceMax) list = list.filter((d) => Math.min(d.fees.virtual ?? 1e9, d.fees.physical ?? 1e9) <= f.priceMax!);
     if (f.area) list = list.filter((d) => d.clinic?.area === f.area);
+    if (f.country) list = list.filter((d) => (d.clinic?.area === 'libya' ? 'ly' : 'eg') === f.country);
     if (f.language) list = list.filter((d) => d.languages.includes(f.language!));
     if (f.minRating) list = list.filter((d) => d.rating >= f.minRating!);
     if (f.eyadtiOnly) list = list.filter((d) => d.usesEyadtiErp);

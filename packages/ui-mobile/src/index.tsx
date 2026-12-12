@@ -91,12 +91,12 @@ export function Input({ label, error, hint, icon: I, optional, className, ...p }
     </Field>
   );
 }
-export function PhoneInput({ value, onChangeText, label, error }: { value: string; onChangeText: (v: string) => void; label: string; error?: string }) {
+export function PhoneInput({ value, onChangeText, label, error, code = '+20', flag = '🇪🇬', placeholder = '10 1234 5678' }: { value: string; onChangeText: (v: string) => void; label: string; error?: string; code?: string; flag?: string; placeholder?: string }) {
   return (
     <Field label={label} error={error}>
       <View style={{ direction: 'ltr' }} className={`min-h-[50px] flex-row items-center overflow-hidden rounded-input border ${error ? 'border-danger' : 'border-border'} bg-bg-alt`}>
-        <View className="h-full flex-row items-center gap-1.5 border-e border-border px-3"><T>🇪🇬</T><T w="semibold">+20</T></View>
-        <TextInput value={value} onChangeText={onChangeText} keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" placeholder="10 1234 5678" placeholderTextColor={colors.ink[400]} accessibilityLabel={label}
+        <View className="h-full flex-row items-center gap-1.5 border-e border-border px-3"><T>{flag}</T><T w="semibold">{`\u200E${code}`}</T></View>
+        <TextInput value={value} onChangeText={onChangeText} keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" placeholder={placeholder} placeholderTextColor={colors.ink[400]} accessibilityLabel={label}
           className="flex-1 px-3 py-3 text-body text-ink-900" style={{ fontFamily: fam.en.regular, outlineStyle: 'none' } as never} />
       </View>
     </Field>

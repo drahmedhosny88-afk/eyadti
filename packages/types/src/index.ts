@@ -17,6 +17,9 @@ export type AreaId =
   /** outside Egypt */
   | 'libya';
 
+/** Patient's country (selector next to the language switch) */
+export type CountryId = 'eg' | 'ly';
+
 export interface Localized { ar: string; en: string }
 
 export interface FamilyMember { id: string; name: string; relation: 'child' | 'parent' | 'spouse' | 'other'; dob: string }
@@ -78,7 +81,7 @@ export interface AppNotification { id: string; kind: 'reminder_24h' | 'reminder_
 
 export interface DoctorFilters {
   q?: string; specialty?: SpecialtyId; onlineNow?: boolean; visitType?: VisitType;
-  priceMax?: number; area?: AreaId; language?: Locale;
+  priceMax?: number; area?: AreaId; language?: Locale; country?: CountryId;
   minRating?: number; eyadtiOnly?: boolean; sort?: 'soonest' | 'price' | 'rating';
   page?: number; pageSize?: number;
 }

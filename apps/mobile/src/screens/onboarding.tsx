@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarCheck, FolderHeart, Lock, MessageSquareText, Phone, Plus, ShieldCheck, Trash2, UserRound, Video, Zap } from 'lucide-react-native';
 import { ApiError, type FamilyMember } from '@eyadti/types';
 import { api } from '@eyadti/mocks';
-import { formatPhone, isValidEgMobile, policyConfig, track, useApp } from '@eyadti/core';
+import { formatPhone, isValidMobile, phoneCountry, policyConfig, track, useApp } from '@eyadti/core';
 import { Avatar, Badge, Banner, Button, Card, Checkbox, Chip, Gradient, H1, IconTile, Input, OTPInput, PhoneInput, Select, Skeleton, StepProgress, T, colors, toast } from '@eyadti/ui-mobile';
 import { LanguageToggle, Screen } from '@/components/domain';
 import { useFmt, useT } from '@/lib/app';
@@ -103,13 +103,13 @@ export function InviteScreen() {
 
 /* ───────── 3a. Phone ───────── */
 export function PhoneScreen() {
-  const t = useT(); const [phone, setPhone] = useState(''); const [err, setErr] = useState<string>();
-  const m = useMutation({ mutationFn: (p: string) => api.sendOtp(p), onSuccess: (_, p) => { useApp.getState().setPendingPhone(formatPhone(p)); router.push('/auth/otp'); } });
-  const submit = () => { if (!isValidEgMobile(phone)) return setErr(t('auth.phoneInvalid')); setErr(undefined); m.mutate(phone); };
+  const t = useT(); const [phone, setPhone] = useState(''); const [err, setErr] = useState<string>(); const country = useApp((s) => s.country);
+  const m = useMutation({ mutationFn: (p: string) => api.sendOtp(p), onSuccess: (_, p) => { useApp.getState().setPendingPhone(formatPhone(p, country)); router.push('/auth/otp'); } });
+  const submit = () => { if (!isValidMobile(phone, country)) return setErr(t('auth.phoneInvalid')); setErr(undefined); m.mutate(phone); };
   return (
     <Screen back end={<LanguageToggle />} footer={<Button block size="lg" title={t('auth.sendCode')} loading={m.isPending} onPress={submit} />}>
       <View><IconTile icon={Phone} tone="teal" size={52} /><H1 className="mt-4">{t('auth.phoneTitle')}</H1><T className="mt-1 text-ink-500">{t('auth.phoneBody')}</T></View>
-      <PhoneInput label={t('auth.phoneLabel')} value={phone} onChangeText={(v) => { setPhone(v); if (err) setErr(undefined); }} error={err} />
+      <PhoneInput code={phoneCountry[country].code} flag={phoneCountry[country].flag} placeholder={phoneCountry[country].example} label={t('auth.phoneLabel')} value={phone} onChangeText={(v) => { setPhone(v); if (err) setErr(undefined); }} error={err} />
       {m.isError ? <Banner tone="danger" body={t('states.errorBody')} action={<Button size="sm" variant="ghost" title={t('common.retry')} onPress={submit} />} /> : null}
       <View className="flex-row items-center justify-center gap-1.5"><Lock size={14} color={colors.ink[500]} /><T className="text-xs text-ink-500">PDPL 151/2020</T></View>
     </Screen>

@@ -10,14 +10,14 @@ export function SiteHeader({ lang, dark }: { lang: Locale; dark?: boolean }) {
   const links = [['/doctors', 'web.nav.doctors'], ['/specialties/internal', 'web.nav.specialties'], ['/#how', 'web.nav.how'], ['/for-doctors', 'web.nav.forDoctors'], ['/help', 'web.nav.help']] as const;
   return (
     <header className={dark ? 'absolute inset-x-0 top-0 z-30 text-white' : 'sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur'}>
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 md:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-3 md:gap-6 md:px-6">
         <Link href={lp(lang, '/')} aria-label={t('brand.name')}><Logo lang={lang} light={dark} /></Link>
         <nav aria-label="Primary" className="hidden flex-1 items-center gap-1 lg:flex">
           {links.map(([p, k]) => <Link key={p} href={lp(lang, p)} className={`rounded-lg px-3 py-2 text-sm font-semibold ${dark ? 'text-white/85 hover:bg-white/10' : 'text-ink-700 hover:bg-bg-alt dark:text-ink-900'}`}>{t(k)}</Link>)}
         </nav>
         <div className="ms-auto flex items-center gap-1">
           <LanguageToggle light={dark} />
-          <Link href={lp(lang, '/app')} className="inline-flex min-h-[44px] items-center rounded-button bg-gradient-brand px-4 text-sm font-bold text-white shadow-sm">{t('web.nav.openApp')}</Link>
+          <Link href={lp(lang, '/app')} className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-button bg-gradient-brand px-3 text-sm font-bold text-white shadow-sm md:px-4">{t('web.nav.openApp')}</Link>
           <details className="relative lg:hidden">
             <summary aria-label={t('a11y.openMenu')} className={`flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full ${dark ? 'hover:bg-white/10' : 'hover:bg-bg-alt'}`}><Menu className="h-5 w-5" aria-hidden /></summary>
             <div className="absolute end-0 mt-2 w-56 rounded-card border border-border bg-surface p-2 text-ink-900 shadow-xl">

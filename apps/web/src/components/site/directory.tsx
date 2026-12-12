@@ -53,7 +53,7 @@ export function DirectoryCard({ d, lang }: { d: Doctor; lang: Locale }) {
 export function parseFilters(sp: Record<string, string | string[] | undefined>): DoctorFilters {
   const g = (k: string) => (typeof sp[k] === 'string' && sp[k] ? (sp[k] as string) : undefined);
   return {
-    q: g('q'), specialty: g('specialty') as DoctorFilters['specialty'], area: g('area') as DoctorFilters['area'], visitType: g('type') as DoctorFilters['visitType'],
+    q: g('q'), specialty: g('specialty') as DoctorFilters['specialty'], area: g('area') as DoctorFilters['area'], country: g('country') as DoctorFilters['country'], visitType: g('type') as DoctorFilters['visitType'],
     priceMax: g('price') ? Number(g('price')) : undefined, onlineNow: g('online') === '1' || undefined,
     eyadtiOnly: g('eyadti') === '1' || undefined, sort: (g('sort') as DoctorFilters['sort']) ?? 'soonest', page: Number(g('page') ?? 1), pageSize: 8,
   };

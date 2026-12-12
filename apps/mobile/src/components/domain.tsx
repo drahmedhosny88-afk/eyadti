@@ -9,7 +9,7 @@ import {
   Scissors, ShieldCheck, Sparkles, Stethoscope, Wind, Upload, Users, Video, Zap, type LucideIcon,
 } from 'lucide-react-native';
 import type { Appointment, Doctor, SpecialtyId, VisitType } from '@eyadti/types';
-import { api, doctorById } from '@eyadti/mocks';
+import { api, countryIds, doctorById } from '@eyadti/mocks';
 import { useApp } from '@eyadti/core';
 import { Avatar, Badge, BottomSheet, Button, Card, DirIcon, EmptyState, ErrorState, H1, RatingStars, Skeleton, T, colors, useUi, type TileTone } from '@eyadti/ui-mobile';
 import { useFmt, useNow, useT } from '@/lib/app';
@@ -49,12 +49,22 @@ export function Screen({ title, back, end, children, footer, scroll = true, padd
 }
 
 /* ───────── LanguageToggle ───────── */
+/** Country selector (next to the language switch): filters doctors + sets the phone dialling code */
+export function CountrySelect({ light }: { light?: boolean }) {
+  const country = useApp((s) => s.country); const t = useT();
+  const next = countryIds[(countryIds.indexOf(country) + 1) % countryIds.length]!;
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`${t('country.label')}: ${t(`country.${country}`)}`} onPress={() => useApp.getState().setCountry(next)} className="min-h-[44px] flex-row items-center gap-1 rounded-full px-2">
+      <MapPin size={16} color={light ? '#fff' : colors.ink[700]} /><T w="semibold" className={`text-sm ${light ? 'text-white' : 'text-ink-700'}`}>{t(`country.${country}`)}</T><ChevronDown size={14} color={light ? '#fff' : colors.ink[700]} />
+    </Pressable>
+  );
+}
 export function LanguageToggle({ light }: { light?: boolean }) {
   const locale = useApp((s) => s.locale); const t = useT();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={t('a11y.langToggle')} onPress={() => useApp.getState().setLocale(locale === 'ar' ? 'en' : 'ar')} className="min-h-[44px] flex-row items-center gap-1.5 rounded-full px-3">
+    <View className="flex-row items-center"><CountrySelect light={light} /><Pressable accessibilityRole="button" accessibilityLabel={t('a11y.langToggle')} onPress={() => useApp.getState().setLocale(locale === 'ar' ? 'en' : 'ar')} className="min-h-[44px] flex-row items-center gap-1.5 rounded-full px-3">
       <Globe size={16} color={light ? '#fff' : colors.ink[700]} /><T w="semibold" className={`text-sm ${light ? 'text-white' : 'text-ink-700'}`}>{locale === 'ar' ? 'English' : 'العربية'}</T>
-    </Pressable>
+    </Pressable></View>
   );
 }
 
