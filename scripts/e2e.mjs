@@ -14,6 +14,13 @@ async function flow(name, fn) {
 }
 const signIn = (p) => p.addInitScript(() => { if (!localStorage.getItem('eyadti-app')) localStorage.setItem('eyadti-app', JSON.stringify({ signedIn: true, onboarded: true, booking: {} })); });
 
+await flow('finder-specialty-area-doctor-slot', async (p) => {
+  await signIn(p); await p.goto(B + '/en/app/doctors'); await p.getByText('7 doctors').first().waitFor(); await p.waitForTimeout(500); await p.getByRole('button', { name: /Dermatology/ }).click(); await p.getByText('Choose the area').waitFor();
+  await p.getByRole('button', { name: /Nasr City/ }).click(); await p.getByText('Dr. Heba Antar').first().waitFor();
+  await p.getByRole('button', { name: 'Choose' }).click(); await p.getByText('Pick a date and time').waitFor();
+  await p.locator('section button[aria-pressed]:not([disabled])').first().click(); await p.getByRole('button', { name: 'Continue' }).click();
+  await p.waitForURL('**/book/d1/summary**'); await p.getByText('Booking summary').first().waitFor();
+});
 await flow('10-guest-book-signin-return', async (p) => {
   await p.goto(B + '/en/app/welcome'); await p.getByRole('button', { name: 'Browse as guest' }).click();
   await p.waitForURL('**/app/doctors'); await p.goto(B + '/en/app/doctors/d1');

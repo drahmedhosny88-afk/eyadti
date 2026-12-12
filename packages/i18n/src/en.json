@@ -909,5 +909,25 @@
   },
   "demo": {
     "notice": "Preview build: doctor names, specialties and territories are real; fees and time slots are sample data."
+  },
+  "finder": {
+    "title": "Book a doctor",
+    "s1": "Specialty",
+    "s2": "Area",
+    "s3": "Doctor",
+    "s4": "Appointment",
+    "q1": "Which specialty do you need?",
+    "q2": "Choose the area",
+    "q3": "Choose your doctor",
+    "q4": "Pick a date and time",
+    "allAreas": "All areas",
+    "nameSearch": "Search by doctor name",
+    "choose": "Choose",
+    "profile": "View profile",
+    "none": "No doctors match. Try another area or clear the name.",
+    "change": "Change",
+    "bookable": "{{n}} bookable now",
+    "count": "{{n}} doctors",
+    "countOne": "1 doctor"
   }
 }

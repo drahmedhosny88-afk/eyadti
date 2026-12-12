@@ -8,7 +8,7 @@ import type { AreaId, Doctor, DoctorFilters, SpecialtyId, VisitType } from '@eya
 import { api, areaIds, doctorById, specialtyIds } from '@eyadti/mocks';
 import { canJoin, durations, redFlags, severities, symptoms, track, triageResult, useApp, type RedFlag, type TriageAnswers } from '@eyadti/core';
 import { Avatar, Badge, Banner, BottomSheet, Button, Card, Chip, DirIcon, EmptyState, Gradient, H1, H2, IconTile, RatingStars, Section, Select, Skeleton, StepProgress, T, colors } from '@eyadti/ui-mobile';
-import { DoctorCard, EmergencyBanner, LanguageToggle, ListSkeleton, PolicyBlock, ProfileSwitcher, QueryView, Screen, TopBar, openMaps, specialtyMeta } from '@/components/domain';
+import { DoctorCard, EmergencyBanner, LanguageToggle, ListSkeleton, PolicyBlock, ProfileSwitcher, QueryView, Screen, SlotPicker, TopBar, openMaps, specialtyMeta } from '@/components/domain';
 import { useFmt, useNow, useT } from '@/lib/app';
 
 const SeeAll = ({ to }: { to: string }) => { const t = useT(); return <Pressable onPress={() => router.push(to as never)} className="min-h-[44px] justify-center"><T w="semibold" className="text-sm text-cyan-700">{t('common.seeAll')}</T></Pressable>; };
@@ -198,40 +198,86 @@ export function FilterSheet({ open, onClose, f, set }: { open: boolean; onClose:
   );
 }
 
+/** Guided finder: specialty → area → doctor (name search) → appointment */
+type Finder = { specialty?: SpecialtyId; area?: AreaId | 'all'; doctorId?: string; q?: string };
 export function SearchScreen() {
-  const t = useT(); const fm = useFmt(); const sp = useLocalSearchParams<{ q?: string; specialty?: string; online?: string; type?: string; area?: string; eyadti?: string }>();
-  const [f, setF] = useState<DoctorFilters>({ q: sp.q, specialty: sp.specialty as SpecialtyId | undefined, onlineNow: sp.online === '1' || undefined, visitType: sp.type as VisitType | undefined, area: sp.area as AreaId | undefined, eyadtiOnly: sp.eyadti === '1' || undefined, sort: 'soonest' });
-  useEffect(() => { setF((x) => ({ ...x, q: sp.q ?? x.q, specialty: (sp.specialty as SpecialtyId) ?? x.specialty, onlineNow: sp.online === '1' || x.onlineNow, visitType: (sp.type as VisitType) ?? x.visitType })); }, [sp.q, sp.specialty, sp.online, sp.type]);
-  const [open, setOpen] = useState(false);
-  const q = useQuery({ queryKey: ['doctors', f], queryFn: () => api.listDoctors({ ...f, pageSize: 50 }) });
-  useEffect(() => { track('search_performed', f as Record<string, unknown>); }, [f]);
-  const active = Object.entries(f).filter(([k, v]) => v !== undefined && !['sort', 'q', 'page', 'pageSize'].includes(k)).length;
+  const t = useT(); const fm = useFmt(); const sp = useLocalSearchParams<{ q?: string; specialty?: string; area?: string }>();
+  const [st, setSt] = useState<Finder>({ specialty: sp.specialty as SpecialtyId | undefined, area: sp.area as AreaId | undefined, q: sp.q });
+  useEffect(() => { if (sp.specialty) setSt({ specialty: sp.specialty as SpecialtyId, area: sp.area as AreaId | undefined }); }, [sp.specialty, sp.area]);
+  const all = useQuery({ queryKey: ['doctors', 'all'], queryFn: () => api.listDoctors({ pageSize: 200 }) });
+  const docs = all.data?.items ?? [];
+  const step = !st.specialty ? 0 : !st.area ? 1 : !st.doctorId ? 2 : 3;
+  useEffect(() => { track('search_performed', { ...st, step } as Record<string, unknown>); }, [st, step]);
+  const inSpec = docs.filter((d) => d.specialty === st.specialty);
+  const areaList = areaIds.map((a) => ({ a, n: inSpec.filter((d) => d.clinic?.area === a).length, b: inSpec.filter((d) => d.clinic?.area === a && d.acceptingBookings).length })).filter((x) => x.n > 0);
+  const q = st.q?.trim().toLowerCase();
+  const list = inSpec.filter((d) => (st.area === 'all' || d.clinic?.area === st.area) && (!q || d.name.ar.includes(q) || d.name.en.toLowerCase().includes(q)));
+  const doctor = docs.find((d) => d.id === st.doctorId);
+  const [type, setType] = useState<VisitType>('virtual'); const [slot, setSlot] = useState<string>();
+  useEffect(() => { if (doctor) { setType(doctor.fees.virtual != null ? 'virtual' : 'physical'); setSlot(undefined); } }, [doctor?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const steps = [t('finder.s1'), t('finder.s2'), t('finder.s3'), t('finder.s4')];
+  const crumbs = ([
+    st.specialty && { label: t(`specialty.${st.specialty}`), to: {} },
+    st.area && { label: st.area === 'all' ? t('finder.allAreas') : t(`area.${st.area}`), to: { specialty: st.specialty } },
+    doctor && { label: fm.loc(doctor.name), to: { specialty: st.specialty, area: st.area, q: st.q } },
+  ].filter(Boolean)) as { label: string; to: Finder }[];
+  const back = () => setSt(step === 3 ? { ...st, doctorId: undefined } : step === 2 ? { specialty: st.specialty } : {});
+  const Option = ({ onPress, icon, label, end, disabled }: { onPress: () => void; icon: ReactNode; label: string; end?: ReactNode; disabled?: boolean }) => (
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} className={`min-h-[56px] flex-row items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-2 ${disabled ? 'opacity-50' : ''}`}>
+      <View className="flex-1 flex-row items-center gap-3">{icon}<T w="bold" className="flex-1">{label}</T></View>{end}
+    </Pressable>
+  );
   return (
-    <Screen title={t('search.title')} onRefresh={() => q.refetch()}>
-      <View className="min-h-[52px] flex-row items-center rounded-2xl border border-border bg-surface px-4">
-        <Search size={20} color={colors.ink[400]} />
-        <TextInput value={f.q ?? ''} onChangeText={(v) => setF({ ...f, q: v || undefined })} placeholder={t('search.ph')} accessibilityLabel={t('search.ph')} placeholderTextColor={colors.ink[400]} returnKeyType="search"
-          className="flex-1 px-3 py-3 text-body text-ink-900" style={{ textAlign: fm.locale === 'ar' ? 'right' : 'left', outlineStyle: 'none' } as never} />
-        {f.q ? <Pressable onPress={() => setF({ ...f, q: undefined })} accessibilityLabel={t('a11y.close')} className="h-11 w-11 items-center justify-center"><X size={18} color={colors.ink[400]} /></Pressable> : null}
-      </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-        <Chip icon={SlidersHorizontal} label={`${t('common.filters')}${active ? ` · ${fm.num(active)}` : ''}`} selected={active > 0} onPress={() => setOpen(true)} />
-        <Chip label={t('search.onlineNow')} selected={!!f.onlineNow} onPress={() => setF({ ...f, onlineNow: f.onlineNow ? undefined : true })} />
-        <Chip icon={Zap} label={t('search.eyadti')} selected={!!f.eyadtiOnly} onPress={() => setF({ ...f, eyadtiOnly: f.eyadtiOnly ? undefined : true })} />
-        <Chip icon={Video} label={t('visitType.virtualShort')} selected={f.visitType === 'virtual'} onPress={() => setF({ ...f, visitType: f.visitType === 'virtual' ? undefined : 'virtual' })} />
-        <Chip icon={Stethoscope} label={t('visitType.physicalShort')} selected={f.visitType === 'physical'} onPress={() => setF({ ...f, visitType: f.visitType === 'physical' ? undefined : 'physical' })} />
-        {f.specialty ? <Chip icon={X} label={t(`specialty.${f.specialty}`)} selected onPress={() => setF({ ...f, specialty: undefined })} /> : null}
-        {f.area ? <Chip icon={X} label={t(`area.${f.area}`)} selected onPress={() => setF({ ...f, area: undefined })} /> : null}
-      </ScrollView>
-      <View className="flex-row items-center justify-between gap-3">
-        <T w="semibold" accessibilityLiveRegion="polite" className="flex-1 text-sm text-ink-500">{q.data ? t('search.results', { count: q.data.total }).replace(String(q.data.total), fm.num(q.data.total)) : ''}</T>
-        <View className="w-[150px]"><Select value={f.sort} onChange={(v) => setF({ ...f, sort: v as DoctorFilters['sort'] })} label={undefined} options={[{ value: 'soonest', label: t('search.sortSoonest') }, { value: 'price', label: t('search.sortPrice') }, { value: 'rating', label: t('search.sortRating') }]} /></View>
-      </View>
-      <QueryView q={q} skeleton={<ListSkeleton rows={5} />}
-        empty={(d) => d.items.length === 0 ? <EmptyState icon={Search} title={t('search.emptyTitle')} body={t('search.emptyBody')} action={<Button variant="secondary" title={t('common.clearFilters')} onPress={() => setF({ sort: f.sort })} />} /> : null}>
-        {(d) => <View className="gap-3">{d.items.map((doc) => <DoctorCard key={doc.id} d={doc} />)}</View>}
-      </QueryView>
-      <FilterSheet open={open} onClose={() => setOpen(false)} f={f} set={setF} />
+    <Screen title={t('finder.title')} onRefresh={() => all.refetch()} footer={step === 3 && doctor ? (
+      <Button block size="lg" title={t('common.continue')} disabled={!slot} onPress={() => { useApp.getState().resetBooking({ doctorId: doctor.id, type, slotStart: slot }); router.push({ pathname: '/book/[doctorId]/[step]', params: { doctorId: doctor.id, step: 'summary', type } }); }} />
+    ) : undefined}>
+      <StepProgress total={4} current={step} label={t('common.step', { n: step + 1, total: 4 })} />
+      <T w="semibold" className="text-xs text-ink-500">{t('common.step', { n: fm.num(step + 1), total: fm.num(4) })} · {steps[step]}</T>
+      {crumbs.length ? <View className="flex-row flex-wrap gap-2">{crumbs.map((c) => <Chip key={c.label} icon={X} label={c.label} selected onPress={() => setSt(c.to)} />)}</View> : null}
+      {all.isLoading ? <ListSkeleton rows={5} /> : (
+        <>
+          {step === 0 ? <View className="gap-2"><H2>{t('finder.q1')}</H2>
+            {specialtyIds.map((s) => { const n = docs.filter((d) => d.specialty === s).length; const m = specialtyMeta[s];
+              return <Option key={s} disabled={!n} onPress={() => setSt({ specialty: s })} icon={<IconTile icon={m.icon} tone={m.tone} size={40} />} label={t(`specialty.${s}`)} end={<T className="text-sm text-ink-500">{t(n === 1 ? 'finder.countOne' : 'finder.count', { n: fm.num(n) })}</T>} />; })}
+          </View> : null}
+          {step === 1 ? <View className="gap-2"><H2>{t('finder.q2')}</H2>
+            <Option onPress={() => setSt({ ...st, area: 'all' })} icon={<Globe size={20} color={colors.primary[600]} />} label={t('finder.allAreas')} end={<T className="text-sm text-ink-500">{t(inSpec.length === 1 ? 'finder.countOne' : 'finder.count', { n: fm.num(inSpec.length) })}</T>} />
+            {areaList.map(({ a, n, b }) => <Option key={a} onPress={() => setSt({ ...st, area: a })} icon={<MapPin size={20} color={colors.primary[600]} />} label={t(`area.${a}`)}
+              end={<View className="items-end"><T className="text-sm text-ink-500">{t(n === 1 ? 'finder.countOne' : 'finder.count', { n: fm.num(n) })}</T>{b ? <T className="text-xs text-success-700">{t('finder.bookable', { n: fm.num(b) })}</T> : null}</View>} />)}
+          </View> : null}
+          {step === 2 ? <View className="gap-3"><H2>{t('finder.q3')}</H2>
+            <View className="min-h-[52px] flex-row items-center rounded-2xl border border-border bg-surface px-4">
+              <Search size={20} color={colors.ink[400]} />
+              <TextInput value={st.q ?? ''} onChangeText={(v) => setSt({ ...st, q: v || undefined })} placeholder={t('finder.nameSearch')} accessibilityLabel={t('finder.nameSearch')} placeholderTextColor={colors.ink[400]} returnKeyType="search"
+                className="flex-1 px-3 py-3 text-body text-ink-900" style={{ textAlign: fm.locale === 'ar' ? 'right' : 'left', outlineStyle: 'none', minWidth: 0, width: 0 } as never} />
+              {st.q ? <Pressable onPress={() => setSt({ ...st, q: undefined })} accessibilityLabel={t('a11y.close')} className="h-11 w-11 items-center justify-center"><X size={18} color={colors.ink[400]} /></Pressable> : null}
+            </View>
+            {list.length === 0 ? <EmptyState icon={Search} title={t('search.emptyTitle')} body={t('finder.none')} /> : list.map((d) => (
+              <Card key={d.id} className="flex-row items-center gap-3 p-4">
+                <Avatar name={fm.loc(d.name)} size={52} online={d.onlineNow} />
+                <View className="flex-1 gap-0.5">
+                  <T w="extrabold">{fm.loc(d.name)}</T>
+                  <T className="text-sm text-ink-500">{t(`specialty.${d.specialty}`)}{d.clinic ? ` · ${t(`area.${d.clinic.area}`)}` : ''}</T>
+                  <View className="flex-row flex-wrap gap-1.5">{d.onlineNow ? <Badge tone="online" dot label={t('badges.onlineNow')} /> : null}{!d.acceptingBookings ? <Badge tone="warning" label={t('badges.joiningSoon')} /> : null}</View>
+                  <Pressable onPress={() => router.push(`/doctor/${d.id}`)} className="min-h-[32px] justify-center self-start"><T w="semibold" className="text-sm text-cyan-700">{t('finder.profile')}</T></Pressable>
+                </View>
+                {d.acceptingBookings ? <Button size="sm" title={t('finder.choose')} onPress={() => setSt({ ...st, doctorId: d.id })} /> : null}
+              </Card>
+            ))}
+          </View> : null}
+          {step === 3 && doctor ? <View className="gap-4"><H2>{t('finder.q4')}</H2>
+            <Card className="flex-row items-center gap-3 p-4"><Avatar name={fm.loc(doctor.name)} size={48} online={doctor.onlineNow} />
+              <View className="flex-1"><T w="extrabold">{fm.loc(doctor.name)}</T><T className="text-sm text-ink-500">{t(`specialty.${doctor.specialty}`)}{doctor.clinic ? ` · ${t(`area.${doctor.clinic.area}`)}` : ''}</T></View></Card>
+            <View className="flex-row gap-2">{(['virtual', 'physical'] as const).filter((ty) => doctor.fees[ty] != null).map((ty) => (
+              <Pressable key={ty} onPress={() => { setType(ty); setSlot(undefined); }} accessibilityRole="radio" accessibilityState={{ checked: type === ty }} className={`min-h-[52px] flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border ${type === ty ? 'border-primary-600 bg-primary-50' : 'border-border bg-surface'}`}>
+                {ty === 'virtual' ? <Video size={16} color={type === ty ? colors.primary[700] : colors.ink[700]} /> : <Stethoscope size={16} color={type === ty ? colors.primary[700] : colors.ink[700]} />}
+                <T w="bold" className={`text-sm ${type === ty ? 'text-primary-700' : 'text-ink-700'}`}>{t(`visitType.${ty}Short`)} · {fm.money(doctor.fees[ty]!)}</T>
+              </Pressable>))}</View>
+            <Card><SlotPicker doctor={doctor} type={type} value={slot} onChange={setSlot} /></Card>
+          </View> : null}
+          {step > 0 ? <Button variant="ghost" title={t('common.back')} onPress={back} /> : null}
+        </>
+      )}
     </Screen>
   );
 }

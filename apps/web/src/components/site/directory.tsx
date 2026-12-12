@@ -14,6 +14,7 @@ export function DirectoryFilters({ lang, f, action }: { lang: Locale; f: DoctorF
     <form action={action} className="grid gap-3 rounded-card border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-1" aria-label={t('common.filters')}>
       <label className="text-sm font-semibold">{t('search.specialty')}<select name="specialty" defaultValue={f.specialty ?? ''} className={sel + ' mt-1'}><option value="">{t('search.any')}</option>{specialtyIds.map((s) => <option key={s} value={s}>{t(`specialty.${s}`)}</option>)}</select></label>
       <label className="text-sm font-semibold">{t('search.area')}<select name="area" defaultValue={f.area ?? ''} className={sel + ' mt-1'}><option value="">{t('search.any')}</option>{areaIds.map((a) => <option key={a} value={a}>{t(`area.${a}`)}</option>)}</select></label>
+      <label className="text-sm font-semibold">{t('finder.s3')}<input type="search" name="q" defaultValue={f.q ?? ''} placeholder={t('finder.nameSearch')} className={sel + ' mt-1'} /></label>
       <label className="text-sm font-semibold">{t('search.visitType')}<select name="type" defaultValue={f.visitType ?? ''} className={sel + ' mt-1'}><option value="">{t('search.any')}</option><option value="virtual">{t('visitType.virtual')}</option><option value="physical">{t('visitType.physical')}</option></select></label>
       <label className="text-sm font-semibold">{t('search.price')}<select name="price" defaultValue={f.priceMax ?? ''} className={sel + ' mt-1'}><option value="">{t('search.any')}</option>{[300, 500, 700, 900].map((p) => <option key={p} value={p}>{t('search.priceUpTo', { p: money(p, { locale: lang, digits: 'western' }) })}</option>)}</select></label>
       <label className="text-sm font-semibold">{t('search.sort')}<select name="sort" defaultValue={f.sort ?? 'soonest'} className={sel + ' mt-1'}><option value="soonest">{t('search.sortSoonest')}</option><option value="price">{t('search.sortPrice')}</option><option value="rating">{t('search.sortRating')}</option></select></label>
@@ -52,7 +53,7 @@ export function DirectoryCard({ d, lang }: { d: Doctor; lang: Locale }) {
 export function parseFilters(sp: Record<string, string | string[] | undefined>): DoctorFilters {
   const g = (k: string) => (typeof sp[k] === 'string' && sp[k] ? (sp[k] as string) : undefined);
   return {
-    specialty: g('specialty') as DoctorFilters['specialty'], area: g('area') as DoctorFilters['area'], visitType: g('type') as DoctorFilters['visitType'],
+    q: g('q'), specialty: g('specialty') as DoctorFilters['specialty'], area: g('area') as DoctorFilters['area'], visitType: g('type') as DoctorFilters['visitType'],
     priceMax: g('price') ? Number(g('price')) : undefined, onlineNow: g('online') === '1' || undefined,
     eyadtiOnly: g('eyadti') === '1' || undefined, sort: (g('sort') as DoctorFilters['sort']) ?? 'soonest', page: Number(g('page') ?? 1), pageSize: 8,
   };
