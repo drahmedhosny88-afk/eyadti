@@ -64,6 +64,8 @@ const rows: Row[] = [
   ['Walid Seif', 'وليد سيف', 'gastro', 'kom_hamada', true, 'male'],
   // Added on request (outside Egypt): bookable + fees are assumptions until confirmed with the physician
   ['Bahaa El Tormal', 'بهاء الطرمال', 'pediatrics', 'libya', true, 'male'],
+  // Added on request (Iraq): bookable + fees are assumptions until confirmed with the physician
+  ['Zeina Helmy', 'زينة حلمي', 'gynecology', 'baghdad', true, 'female'],
 ];
 
 export const areaCoords: Record<AreaId, [number, number]> = {
@@ -72,19 +74,19 @@ export const areaCoords: Record<AreaId, [number, number]> = {
   desouk: [31.1325, 30.6478], baltim: [31.5546, 31.092], tanta: [30.7865, 31.0004], mahalla: [30.9706, 31.1669], qutur: [30.972, 30.955],
   kafr_elzayat: [30.8248, 30.815], menoufia: [30.5586, 31.01], sharkia: [30.5877, 31.502], damietta: [31.4165, 31.8133],
   canal: [30.5965, 32.2715], beni_suef: [29.0661, 31.0994], assiut: [27.1801, 31.1837], sohag: [26.5591, 31.6957], qena: [26.1551, 32.716],
-  libya: [32.8872, 13.1913],
+  libya: [32.8872, 13.1913], baghdad: [33.3152, 44.3661],
 };
 const areaAr: Record<AreaId, string> = {
   nasr_city: 'مدينة نصر', mataria: 'المطرية', alexandria: 'الإسكندرية', damanhour: 'دمنهور', kom_hamada: 'كوم حمادة', itay_elbaroud: 'إيتاي البارود',
   beheira: 'البحيرة', kafr_elsheikh: 'كفر الشيخ', desouk: 'دسوق', baltim: 'بلطيم', tanta: 'طنطا', mahalla: 'المحلة الكبرى', qutur: 'قطور',
   kafr_elzayat: 'كفر الزيات', menoufia: 'المنوفية', sharkia: 'الشرقية', damietta: 'دمياط', canal: 'مدن القناة', beni_suef: 'بني سويف',
-  assiut: 'أسيوط', sohag: 'سوهاج', qena: 'قنا', libya: 'ليبيا',
+  assiut: 'أسيوط', sohag: 'سوهاج', qena: 'قنا', libya: 'ليبيا', baghdad: 'بغداد',
 };
 const areaEn: Record<AreaId, string> = {
   nasr_city: 'Nasr City', mataria: 'El Mataria', alexandria: 'Alexandria', damanhour: 'Damanhour', kom_hamada: 'Kom Hamada', itay_elbaroud: 'Itay El Baroud',
   beheira: 'Beheira', kafr_elsheikh: 'Kafr El Sheikh', desouk: 'Desouk', baltim: 'Baltim', tanta: 'Tanta', mahalla: 'El Mahalla El Kubra', qutur: 'Qutur',
   kafr_elzayat: 'Kafr El Zayat', menoufia: 'Menoufia', sharkia: 'Sharkia', damietta: 'Damietta', canal: 'Canal cities', beni_suef: 'Beni Suef',
-  assiut: 'Assiut', sohag: 'Sohag', qena: 'Qena', libya: 'Libya',
+  assiut: 'Assiut', sohag: 'Sohag', qena: 'Qena', libya: 'Libya', baghdad: 'Baghdad',
 };
 const spAr: Record<SpecialtyId, string> = { general: 'ممارس عام', internal: 'باطنة', pediatrics: 'أطفال', dermatology: 'جلدية', gynecology: 'نساء وتوليد', cardiology: 'قلب', chest: 'صدر', gastro: 'جهاز هضمي وكبد', endocrinology: 'غدد صماء وسكر', surgery: 'جراحة' };
 const spEn: Record<SpecialtyId, string> = { general: 'General practice', internal: 'Internal medicine', pediatrics: 'Pediatrics', dermatology: 'Dermatology', gynecology: 'Obstetrics & gynecology', cardiology: 'Cardiology', chest: 'Chest diseases', gastro: 'Gastroenterology & hepatology', endocrinology: 'Endocrinology & diabetes', surgery: 'Surgery' };
@@ -95,15 +97,15 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-
 
 export const doctors: Doctor[] = rows.map(([en, ar, specialty, area, onboarded, gender], i) => {
   const [lat, lng] = areaCoords[area];
-  const abroad = area === 'libya';
-  // DEMO fee placeholder: Libya in LYD until the physician confirms his fee
-  const fee = abroad ? 50 : demoFee[specialty];
+  // DEMO fee placeholders in local currency until each physician confirms their fee
+  const local = { libya: { fee: 50, extra: 20, currency: 'LYD' }, baghdad: { fee: 25000, extra: 10000, currency: 'IQD' } }[area as 'libya' | 'baghdad'];
+  const fee = local ? local.fee : demoFee[specialty];
   return {
     id: `d${i + 1}`, slug: slug(en),
     name: { ar: `د. ${ar}`, en: `Dr. ${en}` },
     specialty, gender, onlineNow: onboarded && i % 3 === 0, rating: 0, reviewsCount: 0,
     verified: false, photoUrl: '',
-    fees: { virtual: fee, physical: fee + (abroad ? 20 : 50) }, currency: abroad ? 'LYD' : 'EGP',
+    fees: { virtual: fee, physical: fee + (local ? local.extra : 50) }, currency: (local?.currency ?? 'EGP') as Doctor['currency'],
     languages: ['ar'],
     about: { ar: `${spAr[specialty]} — ${areaAr[area]}.`, en: `${spEn[specialty]} — ${areaEn[area]}.` },
     clinic: { name: { ar: `عيادة ${ar}`, en: `${en} Clinic` }, address: { ar: areaAr[area], en: areaEn[area] }, area, lat, lng },

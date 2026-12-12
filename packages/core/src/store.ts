@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { CountryId, Locale, VisitType } from '@eyadti/types';
 import type { DigitStyle } from './format';
+import { isAvailableCountry } from './countries';
 
 export interface BookingDraft {
   doctorId?: string; type?: VisitType; slotStart?: string; forMemberId?: string;
@@ -52,7 +53,7 @@ export interface KV { getItem(k: string): string | null | Promise<string | null>
 export async function hydrateApp(storage: KV, key = 'eyadti-app') {
   try {
     const raw = await storage.getItem(key);
-    if (raw) useApp.setState(JSON.parse(raw));
+    if (raw) { const st = JSON.parse(raw); if (!isAvailableCountry(st.country)) st.country = 'eg'; useApp.setState(st); }
   } catch { /* ignore corrupt state */ }
   useApp.setState({ hydrated: true });
   return useApp.subscribe((s) => {

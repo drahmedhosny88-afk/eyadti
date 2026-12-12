@@ -278,7 +278,7 @@ export function SearchScreen() {
           <>
             {step === 0 && (
               <section aria-labelledby="fq"><h2 id="fq" className="mb-3 text-h2">{t('finder.q1')}</h2>
-                <div className="grid gap-2 sm:grid-cols-2">{specialtyIds.map((s) => {
+                <div className="grid gap-2 sm:grid-cols-2">{specialtyIds.filter((s) => docs.some((d) => d.specialty === s)).map((s) => {
                   const n = docs.filter((d) => d.specialty === s).length; const m = specialtyMeta[s];
                   return <button key={s} disabled={!n} onClick={() => setSt({ specialty: s })} className={cn(option, !n && 'opacity-50')}>
                     <span className="flex items-center gap-3"><IconTile icon={m.icon} tone={m.tone} size={40} /><span className="font-bold">{t(`specialty.${s}`)}</span></span>

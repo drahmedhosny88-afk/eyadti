@@ -15,7 +15,7 @@ export type AreaId =
   | 'desouk' | 'baltim' | 'tanta' | 'mahalla' | 'qutur' | 'kafr_elzayat' | 'menoufia' | 'sharkia' | 'damietta' | 'canal'
   | 'beni_suef' | 'assiut' | 'sohag' | 'qena'
   /** outside Egypt */
-  | 'libya';
+  | 'libya' | 'baghdad';
 
 /** Patient's country (selector next to the language switch) */
 export type CountryId =

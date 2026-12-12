@@ -244,7 +244,7 @@ export function SearchScreen() {
       ) : (
         <>
           {step === 0 ? <View className="gap-2"><H2>{t('finder.q1')}</H2>
-            {specialtyIds.map((s) => { const n = docs.filter((d) => d.specialty === s).length; const m = specialtyMeta[s];
+            {specialtyIds.filter((s) => docs.some((d) => d.specialty === s)).map((s) => { const n = docs.filter((d) => d.specialty === s).length; const m = specialtyMeta[s];
               return <Option key={s} disabled={!n} onPress={() => setSt({ specialty: s })} icon={<IconTile icon={m.icon} tone={m.tone} size={40} />} label={t(`specialty.${s}`)} end={<T className="text-sm text-ink-500">{t(n === 1 ? 'finder.countOne' : 'finder.count', { n: fm.num(n) })}</T>} />; })}
           </View> : null}
           {step === 1 ? <View className="gap-2"><H2>{t('finder.q2')}</H2>

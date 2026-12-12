@@ -28,7 +28,9 @@ export const countries: Record<CountryId, { dial: string; flag: string; currency
   dj: { dial: '+253', flag: '🇩🇯', currency: 'DJF', example: '77 83 10 01', mobile: /^77\d{6}$/ },
   km: { dial: '+269', flag: '🇰🇲', currency: 'KMF', example: '321 23 45', mobile: /^[34]\d{6}$/ },
 };
-export const countryIds = Object.keys(countries) as CountryId[];
+/** Countries offered in the selector right now (others stay configured for later) */
+export const countryIds: CountryId[] = ['eg', 'ly', 'iq'];
+export const isAvailableCountry = (c: unknown): c is CountryId => countryIds.includes(c as CountryId);
 
 /** Currency labels (Arabic symbol / ISO code) */
 export const currencyLabel: Record<CurrencyCode, { ar: string; en: string }> = {
