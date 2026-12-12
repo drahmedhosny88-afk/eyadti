@@ -16,7 +16,7 @@ export function PublicDoctor({ d }: { d: Doctor }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
       <DoctorProfileView d={d} bookHref={(ty) => href(`/app/book/${d.id}/slot?type=${ty}`)} slotsPreview={false} />
-      <aside className="lg:sticky lg:top-24 lg:self-start">
+      {d.acceptingBookings && <aside className="lg:sticky lg:top-24 lg:self-start">
         <Card className="space-y-4">
           <div className="grid grid-cols-2 gap-2" role="radiogroup">
             {(['virtual', 'physical'] as const).map((ty) => d.fees[ty] != null && (
@@ -30,7 +30,7 @@ export function PublicDoctor({ d }: { d: Doctor }) {
             className={`flex min-h-[52px] items-center justify-center rounded-button bg-gradient-brand font-bold text-white ${!slot ? 'pointer-events-none opacity-50' : ''}`}>{type === 'virtual' ? t('doctor.bookVirtual') : t('doctor.bookPhysical')}</Link>
           <PolicyBlock compact />
         </Card>
-      </aside>
+      </aside>}
     </div>
   );
 }

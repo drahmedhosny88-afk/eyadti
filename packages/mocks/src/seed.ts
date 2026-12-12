@@ -23,14 +23,14 @@ export function seedPatient(): Patient {
 /** 4+ appointments in different statuses */
 export function seedAppointments(): Appointment[] {
   return [
-    { id: 'a1', patientId: 'p1', doctorId: 'd1', type: 'virtual', start: at(0.12, 1), status: 'confirmed', fee: 350, payAtClinic: false,
+    { id: 'a1', patientId: 'p1', doctorId: 'd0', type: 'virtual', start: at(0.12, 1), status: 'confirmed', fee: 350, payAtClinic: false,
       payment: { method: 'card', status: 'paid', amount: 350 } },
-    { id: 'a2', patientId: 'p1', forMemberId: 'f1', doctorId: 'd4', type: 'physical', start: at(50), status: 'confirmed', fee: 450, payAtClinic: true },
-    { id: 'a3', patientId: 'p1', doctorId: 'd7', type: 'virtual', start: at(30), status: 'pending_payment', fee: 500, payAtClinic: false,
+    { id: 'a2', patientId: 'p1', forMemberId: 'f1', doctorId: 'd0', type: 'physical', start: at(50), status: 'confirmed', fee: 450, payAtClinic: true },
+    { id: 'a3', patientId: 'p1', doctorId: 'd0', type: 'virtual', start: at(30), status: 'pending_payment', fee: 500, payAtClinic: false,
       payment: { method: 'fawry', status: 'pending', amount: 500, fawryRef: '9182 7364 55', fawryExpiresAt: at(20) } },
-    { id: 'a4', patientId: 'p1', doctorId: 'd11', type: 'virtual', start: at(-24 * 6), status: 'completed', fee: 700, payAtClinic: false,
+    { id: 'a4', patientId: 'p1', doctorId: 'd0', type: 'virtual', start: at(-24 * 6), status: 'completed', fee: 700, payAtClinic: false,
       payment: { method: 'wallet', status: 'paid', amount: 700 } },
-    { id: 'a5', patientId: 'p1', forMemberId: 'f2', doctorId: 'd15', type: 'physical', start: at(-24 * 20), status: 'cancelled', fee: 400, payAtClinic: true },
+    { id: 'a5', patientId: 'p1', forMemberId: 'f2', doctorId: 'd0', type: 'physical', start: at(-24 * 20), status: 'cancelled', fee: 400, payAtClinic: true },
   ];
 }
 
@@ -39,7 +39,7 @@ export function seedSummaries(): VisitSummary[] {
     appointmentId: 'a4',
     notes: 'Palpitations likely related to caffeine intake and poor sleep. ECG normal. Lifestyle advice given; reassess in 2 weeks if symptoms persist.',
     prescription: {
-      source: 'erp', rxRef: 'ERX-2026-118734', issuedAt: at(-24 * 6 + 0.5), doctorId: 'd11',
+      source: 'erp', rxRef: 'ERX-2026-118734', issuedAt: at(-24 * 6 + 0.5), doctorId: 'd0',
       items: [
         { drug: 'Bisoprolol', dose: '2.5 mg', frequency: 'Once daily (morning)', durationDays: 14 },
         { drug: 'Magnesium citrate', dose: '400 mg', frequency: 'Once daily (evening)', durationDays: 30 },

@@ -6,11 +6,14 @@ export type AppointmentStatus =
   | 'in_progress' | 'completed' | 'cancelled' | 'no_show_patient' | 'no_show_doctor';
 
 export type SpecialtyId =
-  | 'internal' | 'pediatrics' | 'dermatology' | 'gynecology' | 'cardiology'
-  | 'orthopedics' | 'ent' | 'psychiatry' | 'neurology' | 'dentistry';
+  | 'general' | 'internal' | 'pediatrics' | 'dermatology' | 'gynecology'
+  | 'cardiology' | 'chest' | 'gastro' | 'endocrinology' | 'surgery';
 
+/** Sales territories (from the physician roster) */
 export type AreaId =
-  | 'sheikh_zayed' | 'october' | 'nasr_city' | 'maadi' | 'heliopolis' | 'new_cairo' | 'alexandria';
+  | 'nasr_city' | 'mataria' | 'alexandria' | 'damanhour' | 'kom_hamada' | 'itay_elbaroud' | 'beheira' | 'kafr_elsheikh'
+  | 'desouk' | 'baltim' | 'tanta' | 'mahalla' | 'qutur' | 'kafr_elzayat' | 'menoufia' | 'sharkia' | 'damietta' | 'canal'
+  | 'beni_suef' | 'assiut' | 'sohag' | 'qena';
 
 export interface Localized { ar: string; en: string }
 
@@ -24,11 +27,18 @@ export interface Patient {
 }
 
 export interface Doctor {
-  id: string; slug: string; name: Localized; title: Localized;
-  specialty: SpecialtyId; syndicateNo: string; verified: boolean; photoUrl: string;
+  id: string; slug: string; name: Localized;
+  /** Unknown facts stay undefined — never invent credentials for real physicians */
+  title?: Localized; syndicateNo?: string; gender?: 'male' | 'female'; yearsExperience?: number;
+  specialty: SpecialtyId; verified: boolean; photoUrl: string;
+  /** reviewsCount 0 = new on Eyadti (no rating shown) */
   fees: { virtual?: number; physical?: number }; rating: number; reviewsCount: number;
-  languages: Locale[]; gender: 'male' | 'female'; onlineNow: boolean;
-  about: Localized; yearsExperience: number;
+  languages: Locale[]; onlineNow: boolean;
+  about: Localized;
+  /** false = listed (onboarding in progress) but not bookable yet */
+  acceptingBookings: boolean;
+  /** fictional demo account, hidden from the directory */
+  demo?: boolean;
   clinic?: { name: Localized; address: Localized; area: AreaId; lat: number; lng: number };
   usesEyadtiErp: boolean; requiresPrepayment: boolean;
   followUp?: { freeChatDays: number; visitWithinDays: number; visitPrice: number };
@@ -66,7 +76,7 @@ export interface AppNotification { id: string; kind: 'reminder_24h' | 'reminder_
 
 export interface DoctorFilters {
   q?: string; specialty?: SpecialtyId; onlineNow?: boolean; visitType?: VisitType;
-  priceMax?: number; area?: AreaId; gender?: 'male' | 'female'; language?: Locale;
+  priceMax?: number; area?: AreaId; language?: Locale;
   minRating?: number; eyadtiOnly?: boolean; sort?: 'soonest' | 'price' | 'rating';
   page?: number; pageSize?: number;
 }

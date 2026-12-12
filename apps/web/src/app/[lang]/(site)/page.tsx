@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { QRCodeSVG } from 'qrcode.react';
 import { CalendarCheck, ChevronDown, CreditCard, HeartPulse, Lock, MapPin, ReceiptText, Search, ShieldCheck, Stethoscope, Video, Zap } from 'lucide-react';
-import { api, areaIds, specialtyIds } from '@eyadti/mocks';
+import { api, areaIds, doctors, specialtyIds } from '@eyadti/mocks';
 import { money, num } from '@eyadti/core';
 import { asLocale, getT, lp } from '@/lib/i18n-server';
 import { SiteFooter, SiteHeader, StoreBadges } from '@/components/site/chrome';
@@ -21,7 +21,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         <div aria-hidden className="absolute bottom-0 start-1/3 h-64 w-64 rounded-full bg-[rgba(251,191,36,.22)] blur-3xl" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 md:px-6 lg:grid-cols-[1.15fr_1fr]">
           <div>
-            <Badge tone="dark" icon={ShieldCheck}>{t('badges.verified')} · {t('badges.notRecorded')}</Badge>
+            <Badge tone="dark" icon={ShieldCheck}>{t('badges.notRecorded')}</Badge>
             <h1 className="mt-5 text-[40px] font-extrabold leading-[1.15] md:text-[56px]">{t('web.hero.title')}<br /><span className="text-gradient-highlight">{t('web.hero.titleHl')}</span></h1>
             <p className="mt-5 max-w-xl text-lg text-white/80">{t('web.hero.body')}</p>
             <form action={lp(lang, '/doctors')} className="glass mt-8 grid gap-2 rounded-2xl p-2 sm:grid-cols-[1fr_1fr_auto]" role="search">
@@ -36,7 +36,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               <button className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-gradient-brand px-6 font-bold text-white"><Search className="h-5 w-5" aria-hidden />{t('web.hero.search')}</button>
             </form>
             <dl className="mt-8 flex flex-wrap gap-8">
-              {([['100%', 'web.hero.stat1'], ['0', 'web.hero.stat2'], [lang === 'ar' ? '٦٠ ث' : '60s', 'web.hero.stat3']] as const).map(([v, k]) => <div key={k}><dt className="text-sm text-white/70">{t(k)}</dt><dd className="text-h1 text-primary-300">{v}</dd></div>)}
+              {([[String(doctors.length), 'web.hero.stat1'], ['0', 'web.hero.stat2'], [lang === 'ar' ? '٦٠ ث' : '60s', 'web.hero.stat3']] as const).map(([v, k]) => <div key={k}><dt className="text-sm text-white/70">{t(k)}</dt><dd className="text-h1 text-primary-300">{v}</dd></div>)}
             </dl>
           </div>
           {/* Hero visual: phone mock */}

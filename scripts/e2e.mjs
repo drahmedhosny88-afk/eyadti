@@ -77,7 +77,7 @@ await flow('8-poor-connection-fallback', async (p) => {
 await flow('9-low-rating-reentry', async (p) => {
   await signIn(p); await p.goto(B + '/en/app/visit/a4/review'); await p.getByRole('radio', { name: '1' }).click(); await p.getByRole('button', { name: 'Submit review' }).click();
   await p.getByText('Need help?').waitFor(); await p.screenshot({ path: OUT + '28b-low-rating.en.mobile.png' });
-  await p.getByRole('button', { name: 'Find another doctor' }).click(); await p.waitForURL('**/doctors?specialty=cardiology');
+  await p.getByRole('button', { name: 'Find another doctor' }).click(); await p.waitForURL('**/doctors?specialty=internal');
 });
 await flow('7-doctor-no-show', async (p) => {
   await signIn(p); await p.goto(B + '/en/app/account/dev'); await p.getByRole('switch', { name: /no-show/i }).click();

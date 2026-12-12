@@ -1,7 +1,9 @@
 import { ApiError, type Appointment, type AppNotification, type Doctor, type DoctorFilters, type Paged, type Patient,
   type Payment, type PaymentMethod, type Review, type Slot, type UploadedFile, type VisitSummary, type VisitType } from '@eyadti/types';
 import { cancelOutcome, policyConfig, requiresPrepayment } from '@eyadti/core';
-import { doctors } from './doctors';
+import { demoDoctor, doctors } from './doctors';
+/** directory (real roster) + hidden demo account used by the sample patient's history */
+const allDoctors = [...doctors, demoDoctor];
 import { seedAppointments, seedFiles, seedNotifications, seedPatient, seedSummaries } from './seed';
 
 /**
@@ -59,6 +61,7 @@ function nextAvailableFor(d: Doctor) {
 
 function slotsFor(doctorId: string, day: Date, type: VisitType): Slot[] {
   const out: Slot[] = [];
+  if (!allDoctors.find((d) => d.id === doctorId)?.acceptingBookings) return out;
   const seed = Number(doctorId.slice(1));
   const hours = [10, 10.5, 11, 11.5, 12, 13, 17, 17.5, 18, 18.5, 19, 20, 20.5, 21];
   for (const h of hours) {
@@ -87,9 +90,9 @@ export const api = {
     return { token: 'mock-token', isNewUser: true };
   }),
   resolveInvite: (code: string) => call(() => {
-    const d = doctors.find((x) => x.slug === code || x.id === code);
+    const d = allDoctors.find((x) => x.slug === code || x.id === code);
     if (!d) throw new ApiError('invalid_link');
-    return { ...d, nextAvailable: nextAvailableFor(d) };
+    return { ...d, nextAvailable: d.acceptingBookings ? nextAvailableFor(d) : undefined };
   }),
 
   // ── Patient ────────────────────────────────────────────
@@ -103,7 +106,7 @@ export const api = {
 
   // ── Doctors ────────────────────────────────────────────
   listDoctors: (f: DoctorFilters = {}) => call<Paged<Doctor>>(() => {
-    let list = doctors.map((d) => ({ ...d, nextAvailable: nextAvailableFor(d) }));
+    let list = doctors.map((d) => ({ ...d, nextAvailable: d.acceptingBookings ? nextAvailableFor(d) : undefined }));
     const q = f.q?.trim().toLowerCase();
     if (q) list = list.filter((d) => d.name.ar.includes(q) || d.name.en.toLowerCase().includes(q) || d.specialty.includes(q));
     if (f.specialty) list = list.filter((d) => d.specialty === f.specialty);
@@ -111,31 +114,27 @@ export const api = {
     if (f.visitType) list = list.filter((d) => d.fees[f.visitType!] != null);
     if (f.priceMax) list = list.filter((d) => Math.min(d.fees.virtual ?? 1e9, d.fees.physical ?? 1e9) <= f.priceMax!);
     if (f.area) list = list.filter((d) => d.clinic?.area === f.area);
-    if (f.gender) list = list.filter((d) => d.gender === f.gender);
     if (f.language) list = list.filter((d) => d.languages.includes(f.language!));
     if (f.minRating) list = list.filter((d) => d.rating >= f.minRating!);
     if (f.eyadtiOnly) list = list.filter((d) => d.usesEyadtiErp);
     const sort = f.sort ?? 'soonest';
-    list.sort((a, b) => sort === 'price'
+    list.sort((a, b) => Number(b.acceptingBookings) - Number(a.acceptingBookings) || (sort === 'price'
       ? Math.min(a.fees.virtual ?? 1e9, a.fees.physical ?? 1e9) - Math.min(b.fees.virtual ?? 1e9, b.fees.physical ?? 1e9)
       : sort === 'rating' ? b.rating - a.rating
-      : a.nextAvailable!.localeCompare(b.nextAvailable!));
+      : (a.nextAvailable ?? '').localeCompare(b.nextAvailable ?? '')));
     const page = f.page ?? 1; const pageSize = f.pageSize ?? 50;
     return { items: list.slice((page - 1) * pageSize, page * pageSize), total: list.length, page, pageSize };
   }),
   getDoctor: (idOrSlug: string) => call(() => {
-    const d = doctors.find((x) => x.id === idOrSlug || x.slug === idOrSlug);
+    const d = allDoctors.find((x) => x.id === idOrSlug || x.slug === idOrSlug);
     if (!d) throw new ApiError('not_found');
-    return { ...d, nextAvailable: nextAvailableFor(d) };
+    return { ...d, nextAvailable: d.acceptingBookings ? nextAvailableFor(d) : undefined };
   }),
   getSlots: (doctorId: string, dayIso: string, type: VisitType) => call(() => slotsFor(doctorId, new Date(dayIso), type), 300),
   getReviews: (doctorId: string) => call(() => {
-    const seed = Number(doctorId.slice(1));
-    return [
-      { name: 'م. ع.', stars: 5, text: { ar: 'شرح ممتاز ومواعيد مظبوطة.', en: 'Great explanation and on time.' }, daysAgo: 3 + seed % 4 },
-      { name: 'ه. س.', stars: 5, text: { ar: 'الكشف أونلاين كان سهل جدًا.', en: 'The video visit was very easy.' }, daysAgo: 9 },
-      { name: 'أ. ك.', stars: 4, text: { ar: 'دكتور محترم، الانتظار كان أطول شوية.', en: 'Respectful doctor, the wait was a little long.' }, daysAgo: 21 },
-    ];
+    // Real physicians: no reviews until real patients leave them (never fabricate reviews)
+    return [...state.reviews].filter((r) => state.appointments.find((a) => a.id === r.appointmentId)?.doctorId === doctorId)
+      .map((r) => ({ name: '—', stars: r.stars, text: { ar: r.comment ?? '', en: r.comment ?? '' }, daysAgo: 0 }));
   }),
 
   // ── Booking ────────────────────────────────────────────
@@ -145,7 +144,7 @@ export const api = {
       setScenario('slotTakenNext', false); state.takenSlots.add(key);
       throw new ApiError('slot_taken');
     }
-    const d = doctors.find((x) => x.id === p.doctorId)!;
+    const d = allDoctors.find((x) => x.id === p.doctorId)!;
     const prepay = requiresPrepayment(p.type, d, state.patient);
     const appt: Appointment = {
       id: `a${Date.now()}`, patientId: state.patient?.id ?? 'p1', forMemberId: p.forMemberId, doctorId: p.doctorId,
@@ -244,5 +243,5 @@ export function resetMockState() {
   state.patient = seedPatient(); state.appointments = seedAppointments(); state.summaries = seedSummaries();
   state.files = seedFiles(); state.notifications = seedNotifications(); state.reviews = []; state.otpAttempts = 0; state.takenSlots.clear();
 }
-export function doctorById(id: string) { return doctors.find((d) => d.id === id); }
+export function doctorById(id: string) { return allDoctors.find((d) => d.id === id); }
 export { doctors };

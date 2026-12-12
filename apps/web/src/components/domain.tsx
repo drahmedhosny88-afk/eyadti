@@ -115,7 +115,7 @@ export function DoctorCard({ d, href, compact }: { d: Doctor; href: string; comp
         <div className="min-w-0"><p className="truncate font-bold">{f.loc(d.name)}</p><p className="truncate text-xs text-ink-500">{t(`specialty.${d.specialty}`)}</p></div>
       </div>
       <div className="mt-3 flex items-center justify-between">
-        <RatingStars value={d.rating} label={t('a11y.rating', { r: d.rating })} size={14} />
+        {d.reviewsCount > 0 ? <RatingStars value={d.rating} label={t('a11y.rating', { r: d.rating })} size={14} /> : <span />}
         <span className="text-sm font-bold text-primary-700 dark:text-primary-300">{f.money(minFee)}</span>
       </div>
     </Link>
@@ -129,26 +129,27 @@ export function DoctorCard({ d, href, compact }: { d: Doctor; href: string; comp
             <h3 className="text-body font-extrabold">{f.loc(d.name)}</h3>
             {d.verified && <ShieldCheck className="h-4 w-4 text-secondary-600" aria-label={t('badges.verified')} />}
           </div>
-          <p className="text-sm text-ink-500">{f.loc(d.title)} · {t(`specialty.${d.specialty}`)}</p>
+          <p className="text-sm text-ink-500">{d.title ? `${f.loc(d.title)} · ` : ''}{t(`specialty.${d.specialty}`)}</p>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <RatingStars value={d.rating} count={f.num(d.reviewsCount)} label={t('a11y.rating', { r: d.rating })} size={14} />
+            {d.reviewsCount > 0 && <RatingStars value={d.rating} count={f.num(d.reviewsCount)} label={t('a11y.rating', { r: d.rating })} size={14} />}
             {d.clinic && <span className="inline-flex items-center gap-1 text-xs text-ink-500"><MapPin className="h-3.5 w-3.5" aria-hidden />{t(`area.${d.clinic.area}`)}</span>}
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {d.onlineNow && <Badge tone="online" dot>{t('badges.onlineNow')}</Badge>}
-            <Badge tone="verified" icon={ShieldCheck}>{t('badges.verified')}</Badge>
+            {d.verified && <Badge tone="verified" icon={ShieldCheck}>{t('badges.verified')}</Badge>}
+            {!d.acceptingBookings ? <Badge tone="warning">{t('badges.joiningSoon')}</Badge> : d.reviewsCount === 0 && !d.demo && <Badge tone="new">{t('badges.newOnEyadti')}</Badge>}
             {d.usesEyadtiErp && <Badge tone="eyadti" icon={Zap}>{t('badges.eyadti')}</Badge>}
           </div>
         </div>
       </div>
-      <div className="mt-3.5 flex items-center justify-between gap-3 border-t border-border pt-3 text-sm">
+      {d.acceptingBookings && <div className="mt-3.5 flex items-center justify-between gap-3 border-t border-border pt-3 text-sm">
         <div className="flex items-center gap-1.5 text-ink-500"><Clock className="h-4 w-4 text-primary-600" aria-hidden />
           <span>{t('search.next')}: <b className="font-semibold text-ink-900">{d.nextAvailable ? f.dateTime(d.nextAvailable) : '—'}</b></span></div>
         <div className="flex items-center gap-2">
           {d.fees.virtual != null && <span className="inline-flex items-center gap-1 text-ink-500"><Video className="h-4 w-4" aria-hidden /><b className="text-ink-900">{f.money(d.fees.virtual)}</b></span>}
           {d.fees.physical != null && <span className="hidden items-center gap-1 text-ink-500 sm:inline-flex"><Stethoscope className="h-4 w-4" aria-hidden /><b className="text-ink-900">{f.money(d.fees.physical)}</b></span>}
         </div>
-      </div>
+      </div>}
     </Link>
   );
 }

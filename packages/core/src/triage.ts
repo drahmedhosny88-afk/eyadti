@@ -2,15 +2,15 @@ import type { SpecialtyId } from '@eyadti/types';
 
 export const symptoms = [
   { id: 'fever', specialty: 'internal' },
-  { id: 'cough', specialty: 'internal' },
-  { id: 'stomach', specialty: 'internal' },
-  { id: 'headache', specialty: 'neurology' },
+  { id: 'cough', specialty: 'chest' },
+  { id: 'stomach', specialty: 'gastro' },
+  { id: 'headache', specialty: 'internal' },
   { id: 'skin_rash', specialty: 'dermatology' },
-  { id: 'ear_throat', specialty: 'ent' },
-  { id: 'joint_pain', specialty: 'orthopedics' },
-  { id: 'anxiety', specialty: 'psychiatry' },
+  { id: 'ear_throat', specialty: 'general' },
+  { id: 'joint_pain', specialty: 'general' },
+  { id: 'anxiety', specialty: 'general' },
   { id: 'palpitations', specialty: 'cardiology' },
-  { id: 'tooth', specialty: 'dentistry' },
+  { id: 'sugar_thyroid', specialty: 'endocrinology' },
   { id: 'child_sick', specialty: 'pediatrics' },
   { id: 'womens_health', specialty: 'gynecology' },
 ] as const satisfies readonly { id: string; specialty: SpecialtyId }[];

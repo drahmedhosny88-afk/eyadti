@@ -1,4 +1,4 @@
 export * from './api';
-export { areaNames, areaCoords } from './doctors';
-export const specialtyIds = ['internal', 'pediatrics', 'dermatology', 'gynecology', 'cardiology', 'orthopedics', 'ent', 'psychiatry', 'neurology', 'dentistry'] as const;
-export const areaIds = ['sheikh_zayed', 'october', 'nasr_city', 'maadi', 'heliopolis', 'new_cairo', 'alexandria'] as const;
+export { areaNames, areaCoords, specialtyNames } from './doctors';
+export const specialtyIds = ['general', 'internal', 'pediatrics', 'dermatology', 'gynecology', 'cardiology', 'chest', 'gastro', 'endocrinology', 'surgery'] as const;
+export const areaIds = ['nasr_city', 'mataria', 'alexandria', 'damanhour', 'kom_hamada', 'itay_elbaroud', 'beheira', 'kafr_elsheikh', 'desouk', 'baltim', 'tanta', 'mahalla', 'qutur', 'kafr_elzayat', 'menoufia', 'sharkia', 'damietta', 'canal', 'beni_suef', 'assiut', 'sohag', 'qena'] as const;

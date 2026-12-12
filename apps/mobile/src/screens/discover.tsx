@@ -78,6 +78,7 @@ export function HomeScreen() {
         <Card><EmptyState icon={Stethoscope} title={t('home.noVisits')} body={t('home.noVisitsBody')} action={<Button title={t('home.findDoctor')} onPress={() => router.push('/doctors')} />} /></Card>
       ) : null) : null}
 
+      <Banner tone="info" body={t('demo.notice')} />
       {signedIn && medicalSkipped ? <Banner tone="info" icon={ClipboardList} title={t('medical.reminder')} body={t('medical.reminderBody')} action={<Button size="sm" variant="ghost" title={t('common.continue')} onPress={() => router.push('/account/medical')} />} /> : null}
 
       {signedIn && myDoctors.length > 0 ? (
@@ -185,7 +186,6 @@ export function FilterSheet({ open, onClose, f, set }: { open: boolean; onClose:
         <Group title={t('search.visitType')}>{(['virtual', 'physical'] as const).map((v) => <Chip key={v} label={t(`visitType.${v}`)} selected={d.visitType === v} onPress={() => setD({ ...d, visitType: d.visitType === v ? undefined : v })} />)}</Group>
         <Group title={t('search.price')}>{[300, 500, 700, 900].map((p) => <Chip key={p} label={t('search.priceUpTo', { p: fm.money(p) })} selected={d.priceMax === p} onPress={() => setD({ ...d, priceMax: d.priceMax === p ? undefined : p })} />)}</Group>
         <Group title={t('search.area')}>{areaIds.map((a) => <Chip key={a} label={t(`area.${a}`)} selected={d.area === a} onPress={() => setD({ ...d, area: d.area === a ? undefined : a })} />)}</Group>
-        <Group title={t('search.gender')}>{(['male', 'female'] as const).map((g) => <Chip key={g} label={t(`gender.${g}`)} selected={d.gender === g} onPress={() => setD({ ...d, gender: d.gender === g ? undefined : g })} />)}</Group>
         <Group title={t('search.language')}>{(['ar', 'en'] as const).map((l) => <Chip key={l} icon={Languages} label={l === 'ar' ? 'العربية' : 'English'} selected={d.language === l} onPress={() => setD({ ...d, language: d.language === l ? undefined : l })} />)}</Group>
         <Group title={t('search.rating')}>{[4, 4.5].map((r) => <Chip key={r} icon={Star} label={t('search.ratingMin', { r: fm.num(r) })} selected={d.minRating === r} onPress={() => setD({ ...d, minRating: d.minRating === r ? undefined : r })} />)}</Group>
         <Group title={t('search.onlineNow')}><Chip label={t('badges.onlineNow')} selected={!!d.onlineNow} onPress={() => setD({ ...d, onlineNow: d.onlineNow ? undefined : true })} /><Chip icon={Zap} label={t('search.eyadti')} selected={!!d.eyadtiOnly} onPress={() => setD({ ...d, eyadtiOnly: d.eyadtiOnly ? undefined : true })} /></Group>
@@ -242,7 +242,7 @@ export function DoctorProfileScreen() {
   const q = useQuery({ queryKey: ['doctor', id], queryFn: () => api.getDoctor(id!) });
   const d = q.data;
   return (
-    <Screen back footer={d ? (
+    <Screen back footer={d && d.acceptingBookings ? (
       <View className="flex-row gap-2">
         {d.fees.virtual != null ? <View className="flex-1"><Button block icon={Video} title={t('doctor.bookVirtual')} onPress={() => router.push({ pathname: '/book/[doctorId]/[step]', params: { doctorId: d.id, step: 'type', type: 'virtual' } })} /></View> : null}
         {d.fees.physical != null ? <View className="flex-1"><Button block variant="secondary" icon={Stethoscope} title={t('doctor.bookPhysical')} onPress={() => router.push({ pathname: '/book/[doctorId]/[step]', params: { doctorId: d.id, step: 'type', type: 'physical' } })} /></View> : null}
@@ -271,16 +271,18 @@ function DoctorProfileView({ d }: { d: Doctor }) {
         <View className="-mt-10 px-5 pb-5">
           <View className="self-start rounded-full border-4 border-surface"><Avatar name={f.loc(d.name)} size={84} online={d.onlineNow} /></View>
           <H1 className="mt-3">{f.loc(d.name)}</H1>
-          <T className="text-ink-500">{f.loc(d.title)} · {t(`specialty.${d.specialty}`)} · {t('doctor.years', { n: f.num(d.yearsExperience) })}</T>
+          <T className="text-ink-500">{[d.title && f.loc(d.title), t(`specialty.${d.specialty}`), d.clinic && t(`area.${d.clinic.area}`), d.yearsExperience != null && t('doctor.years', { n: f.num(d.yearsExperience) })].filter(Boolean).join(' · ')}</T>
           <View className="mt-3 flex-row flex-wrap gap-1.5">
             {d.onlineNow ? <Badge tone="online" dot label={t('badges.onlineNow')} /> : null}
-            <Badge tone="verified" icon={ShieldCheck} label={`${t('badges.verified')} · ${t('doctor.syndicate', { no: f.num(d.syndicateNo) })}`} />
+            {d.verified && d.syndicateNo ? <Badge tone="verified" icon={ShieldCheck} label={`${t('badges.verified')} · ${t('doctor.syndicate', { no: f.num(d.syndicateNo) })}`} /> : null}
+            {!d.acceptingBookings ? <Badge tone="warning" label={t('badges.joiningSoon')} /> : d.reviewsCount === 0 && !d.demo ? <Badge tone="new" label={t('badges.newOnEyadti')} /> : null}
             {d.usesEyadtiErp ? <Badge tone="eyadti" icon={Zap} label={t('badges.eyadti')} /> : null}
           </View>
-          <View className="mt-3"><RatingStars value={d.rating} count={reviewsLabel} label={t('a11y.rating', { r: d.rating })} /></View>
+          {d.reviewsCount > 0 ? <View className="mt-3"><RatingStars value={d.rating} count={reviewsLabel} label={t('a11y.rating', { r: d.rating })} /></View> : null}
           {!d.onlineNow && d.nextAvailable ? <T className="mt-3 text-sm text-ink-500">{t('doctor.offline', { t: f.dateTime(d.nextAvailable) })}</T> : null}
         </View>
       </Card>
+      {!d.acceptingBookings ? <Banner tone="warning" body={t('doctor.notBookable')} /> : null}
       {d.usesEyadtiErp ? <Banner tone="success" icon={Zap} body={t('doctor.erpNote')} /> : null}
       <View className="flex-row gap-3">
         {(['virtual', 'physical'] as const).map((type) => (
@@ -292,7 +294,7 @@ function DoctorProfileView({ d }: { d: Doctor }) {
           </Card>
         ))}
       </View>
-      <Card>
+      {d.acceptingBookings ? <Card>
         <T w="extrabold" className="mb-3">{t('doctor.nextSlots')}</T>
         {slots.isLoading ? <View className="flex-row gap-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-11 w-24" />)}</View> : (
           <View className="flex-row flex-wrap gap-2">{slots.data?.map((s) => (
@@ -301,7 +303,7 @@ function DoctorProfileView({ d }: { d: Doctor }) {
             </Pressable>
           ))}</View>
         )}
-      </Card>
+      </Card> : null}
       <Card>
         <T w="extrabold">{t('doctor.about')}</T><T className="mt-1.5 text-ink-700">{f.loc(d.about)}</T>
         <View className="mt-3 flex-row items-center gap-2"><Globe size={16} color={colors.ink[400]} /><T className="text-sm text-ink-500">{t('doctor.languages')}: <T className="text-sm">{d.languages.map((l) => (l === 'ar' ? 'العربية' : 'English')).join(' · ')}</T></T></View>
@@ -320,7 +322,7 @@ function DoctorProfileView({ d }: { d: Doctor }) {
       ) : null}
       <Card>
         <T w="extrabold" className="mb-2">{reviewsLabel}</T>
-        {reviews.isLoading ? <Skeleton className="h-20" /> : reviews.data?.map((r, i) => (
+        {reviews.isLoading ? <Skeleton className="h-20" /> : !reviews.data?.length ? <T className="text-sm text-ink-500">{t('doctor.noReviews')}</T> : reviews.data.map((r, i) => (
           <View key={i} className={`py-3 ${i ? 'border-t border-border' : ''}`}>
             <View className="flex-row items-center justify-between"><T w="semibold">{r.name}</T><RatingStars value={r.stars} size={13} label={t('a11y.rating', { r: r.stars })} /></View>
             <T className="text-sm text-ink-700">{r.text[f.locale]}</T>

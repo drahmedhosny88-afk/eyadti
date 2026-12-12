@@ -14,7 +14,7 @@ import { useT } from '@/lib/app';
 function Sec({ title, children }: { title: string; children: ReactNode }) {
   return <View className="gap-3 border-t border-border pt-5"><T w="bold" locale="en" className="text-sm text-primary-700">{title}</T>{children}</View>;
 }
-const sampleAppt: Appointment = { id: 'g1', doctorId: 'd1', patientId: 'p1', type: 'virtual', status: 'confirmed', start: new Date(Date.now() + 3 * 3600e3).toISOString(), fee: 350, payAtClinic: false };
+const sampleAppt: Appointment = { id: 'g1', doctorId: 'd0', patientId: 'p1', type: 'virtual', status: 'confirmed', start: new Date(Date.now() + 3 * 3600e3).toISOString(), fee: 350, payAtClinic: false };
 
 /** Component gallery — every mobile component and its variants (Brief §1 DoD, Storybook substitute) */
 export function GalleryScreen() {

@@ -87,8 +87,8 @@ export function InviteScreen() {
             <View className="mt-6 rounded-3xl border border-white/15 bg-white/10 p-5">
               <View className="flex-row items-center gap-4">
                 <Avatar name={f.loc(d.name)} size={64} online={d.onlineNow} />
-                <View className="flex-1"><T w="extrabold" className="text-h2 text-white">{f.loc(d.name)}</T><T className="text-sm text-white/75">{f.loc(d.title)} · {t(`specialty.${d.specialty}`)}</T>
-                  <View className="mt-1.5 flex-row flex-wrap gap-1.5"><Badge tone="dark" icon={ShieldCheck} label={t('badges.verified')} />{d.usesEyadtiErp ? <Badge tone="dark" icon={Zap} label={t('badges.eyadti')} /> : null}</View></View>
+                <View className="flex-1"><T w="extrabold" className="text-h2 text-white">{f.loc(d.name)}</T><T className="text-sm text-white/75">{t(`specialty.${d.specialty}`)}{d.clinic ? ` · ${t(`area.${d.clinic.area}`)}` : ''}</T>
+                  <View className="mt-1.5 flex-row flex-wrap gap-1.5">{d.verified ? <Badge tone="dark" icon={ShieldCheck} label={t('badges.verified')} /> : null}{d.usesEyadtiErp ? <Badge tone="dark" icon={Zap} label={t('badges.eyadti')} /> : null}</View></View>
               </View>
               {d.usesEyadtiErp ? <View className="mt-4 rounded-xl bg-white/10 p-3"><T className="text-sm text-primary-100">{t('welcome.inviteErp')}</T></View> : null}
             </View>

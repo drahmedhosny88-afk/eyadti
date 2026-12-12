@@ -11,7 +11,7 @@ const out = new URL('../docs/screens/mobile/', import.meta.url).pathname; mkdirS
 const signed = { signedIn: true, onboarded: true };
 const screens = [
   ['01-welcome', '/welcome', { signedIn: false, onboarded: false }],
-  ['02-invite', '/invite/DR-AHMED', { signedIn: false }],
+  ['02-invite', '/invite/heba-antar', { signedIn: false }],
   ['03-phone', '/auth/phone', { signedIn: false }],
   ['04-otp', '/auth/otp', { signedIn: false }],
   ['05-profile', '/onboarding/profile', { signedIn: false }],
@@ -23,9 +23,10 @@ const screens = [
   ['11-triage', '/triage', signed],
   ['12-doctors', '/doctors', signed],
   ['13-doctor', '/doctor/d1', signed],
+  ['13b-doctor-joining', '/doctor/d4', signed],
   ['14-book-type', '/book/d1/type?type=virtual', { ...signed, booking: { doctorId: 'd1', type: 'virtual' } }],
   ['15-book-slot', '/book/d1/slot', { ...signed, booking: { doctorId: 'd1', type: 'virtual' } }],
-  ['16-book-summary', '/book/d4/summary', { ...signed, booking: { doctorId: 'd4', type: 'physical', slotStart: new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 11) + '10:00:00.000Z' } }],
+  ['16-book-summary', '/book/d2/summary', { ...signed, booking: { doctorId: 'd2', type: 'physical', slotStart: new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 11) + '10:00:00.000Z' } }],
   ['17-fawry', '/book/d7/fawry?appt=a3', signed],
   ['18-confirmed', '/book/d1/confirmed?appt=a1', signed],
   ['19-appointments', '/appointments', signed],

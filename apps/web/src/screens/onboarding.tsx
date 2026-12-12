@@ -92,8 +92,8 @@ export function InviteScreen() {
             <div className="glass mt-6 rounded-3xl p-5">
               <div className="flex items-center gap-4">
                 <Avatar name={f.loc(q.data.name)} size={64} online={q.data.onlineNow} />
-                <div><p className="text-h2">{f.loc(q.data.name)}</p><p className="text-sm text-white/75">{f.loc(q.data.title)} · {t(`specialty.${q.data.specialty}`)}</p>
-                  <div className="mt-1.5 flex gap-1.5"><Badge tone="dark" icon={ShieldCheck}>{t('badges.verified')}</Badge>{q.data.usesEyadtiErp && <Badge tone="dark" icon={Zap}>{t('badges.eyadti')}</Badge>}</div></div>
+                <div><p className="text-h2">{f.loc(q.data.name)}</p><p className="text-sm text-white/75">{t(`specialty.${q.data.specialty}`)}{q.data.clinic ? ` · ${t(`area.${q.data.clinic.area}`)}` : ''}</p>
+                  <div className="mt-1.5 flex gap-1.5">{q.data.verified && <Badge tone="dark" icon={ShieldCheck}>{t('badges.verified')}</Badge>}{q.data.usesEyadtiErp && <Badge tone="dark" icon={Zap}>{t('badges.eyadti')}</Badge>}</div></div>
               </div>
               {q.data.usesEyadtiErp && <p className="mt-4 rounded-xl bg-white/10 p-3 text-sm text-primary-100">{t('welcome.inviteErp')}</p>}
             </div>

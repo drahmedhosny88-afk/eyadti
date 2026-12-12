@@ -82,6 +82,7 @@ export function HomeScreen() {
         <Card><EmptyState icon={Stethoscope} title={t('home.noVisits')} body={t('home.noVisitsBody')} action={<Link href={href('/app/doctors')} className="inline-flex min-h-[44px] items-center rounded-button bg-gradient-brand px-5 font-bold text-white">{t('home.findDoctor')}</Link>} /></Card>
       ) : null)}
 
+      <Banner tone="info">{t('demo.notice')}</Banner>
       {signedIn && medicalSkipped && (
         <Banner tone="info" icon={ClipboardList} title={t('medical.reminder')} action={<Link href={href('/app/account/medical')} className="whitespace-nowrap text-sm font-bold underline">{t('common.continue')}</Link>}>{t('medical.reminderBody')}</Banner>
       )}
@@ -221,7 +222,6 @@ export function FilterSheet({ open, onClose, f, set }: { open: boolean; onClose:
       <Group title={t('search.visitType')}>{(['virtual', 'physical'] as const).map((v) => <Chip key={v} selected={d.visitType === v} onClick={() => setD({ ...d, visitType: d.visitType === v ? undefined : v })}>{t(`visitType.${v}`)}</Chip>)}</Group>
       <Group title={t('search.price')}>{[300, 500, 700, 900].map((p) => <Chip key={p} selected={d.priceMax === p} onClick={() => setD({ ...d, priceMax: d.priceMax === p ? undefined : p })}>{t('search.priceUpTo', { p: fm.money(p) })}</Chip>)}</Group>
       <Group title={t('search.area')}>{areaIds.map((a) => <Chip key={a} selected={d.area === a} onClick={() => setD({ ...d, area: d.area === a ? undefined : a })}>{t(`area.${a}`)}</Chip>)}</Group>
-      <Group title={t('search.gender')}>{(['male', 'female'] as const).map((g) => <Chip key={g} selected={d.gender === g} onClick={() => setD({ ...d, gender: d.gender === g ? undefined : g })}>{t(`gender.${g}`)}</Chip>)}</Group>
       <Group title={t('search.language')}>{(['ar', 'en'] as const).map((l) => <Chip key={l} icon={Languages} selected={d.language === l} onClick={() => setD({ ...d, language: d.language === l ? undefined : l })}>{l === 'ar' ? 'العربية' : 'English'}</Chip>)}</Group>
       <Group title={t('search.rating')}>{[4, 4.5].map((r) => <Chip key={r} icon={Star} selected={d.minRating === r} onClick={() => setD({ ...d, minRating: d.minRating === r ? undefined : r })}>{t('search.ratingMin', { r: fm.num(r) })}</Chip>)}</Group>
       <Group title={t('search.onlineNow')}><Chip selected={!!d.onlineNow} onClick={() => setD({ ...d, onlineNow: d.onlineNow ? undefined : true })}>{t('badges.onlineNow')}</Chip><Chip icon={Zap} selected={!!d.eyadtiOnly} onClick={() => setD({ ...d, eyadtiOnly: d.eyadtiOnly ? undefined : true })}>{t('search.eyadti')}</Chip></Group>
@@ -281,17 +281,19 @@ export function DoctorProfileView({ d, bookHref, slotsPreview = true }: { d: Doc
         <div className="-mt-10 px-5 pb-5">
           <Avatar name={f.loc(d.name)} size={84} online={d.onlineNow} className="ring-4 ring-surface" />
           <h1 className="mt-3 text-h1">{f.loc(d.name)}</h1>
-          <p className="text-ink-500">{f.loc(d.title)} · {t(`specialty.${d.specialty}`)} · {t('doctor.years', { n: f.num(d.yearsExperience) })}</p>
+          <p className="text-ink-500">{[d.title && f.loc(d.title), t(`specialty.${d.specialty}`), d.clinic && t(`area.${d.clinic.area}`), d.yearsExperience != null && t('doctor.years', { n: f.num(d.yearsExperience) })].filter(Boolean).join(' · ')}</p>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {d.onlineNow && <Badge tone="online" dot>{t('badges.onlineNow')}</Badge>}
-            <Badge tone="verified" icon={ShieldCheck}>{t('badges.verified')} · {t('doctor.syndicate', { no: f.num(d.syndicateNo) })}</Badge>
+            {d.verified && d.syndicateNo && <Badge tone="verified" icon={ShieldCheck}>{t('badges.verified')} · {t('doctor.syndicate', { no: f.num(d.syndicateNo) })}</Badge>}
+            {!d.acceptingBookings ? <Badge tone="warning">{t('badges.joiningSoon')}</Badge> : d.reviewsCount === 0 && !d.demo && <Badge tone="new">{t('badges.newOnEyadti')}</Badge>}
             {d.usesEyadtiErp && <Badge tone="eyadti" icon={Zap}>{t('badges.eyadti')}</Badge>}
           </div>
-          <div className="mt-3"><RatingStars value={d.rating} count={t('doctor.reviews', { count: d.reviewsCount }).replace(String(d.reviewsCount), f.num(d.reviewsCount))} label={t('a11y.rating', { r: d.rating })} /></div>
+          {d.reviewsCount > 0 && <div className="mt-3"><RatingStars value={d.rating} count={t('doctor.reviews', { count: d.reviewsCount }).replace(String(d.reviewsCount), f.num(d.reviewsCount))} label={t('a11y.rating', { r: d.rating })} /></div>}
           {!d.onlineNow && d.nextAvailable && <p className="mt-3 text-sm text-ink-500">{t('doctor.offline', { t: f.dateTime(d.nextAvailable) })}</p>}
         </div>
       </Card>
 
+      {!d.acceptingBookings && <Banner tone="warning">{t('doctor.notBookable')}</Banner>}
       {d.usesEyadtiErp && <Banner tone="success" icon={Zap}>{t('doctor.erpNote')}</Banner>}
 
       <section className="grid grid-cols-2 gap-3">
@@ -305,7 +307,7 @@ export function DoctorProfileView({ d, bookHref, slotsPreview = true }: { d: Doc
         ))}
       </section>
 
-      {slotsPreview && (
+      {slotsPreview && d.acceptingBookings && (
         <Card>
           <h2 className="mb-3 font-extrabold">{t('doctor.nextSlots')}</h2>
           {slots.isLoading ? <div className="flex gap-2">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-11 w-24" />)}</div> : (
@@ -333,7 +335,7 @@ export function DoctorProfileView({ d, bookHref, slotsPreview = true }: { d: Doc
 
       <Card>
         <h2 className="mb-2 font-extrabold">{t('doctor.reviews', { count: d.reviewsCount }).replace(String(d.reviewsCount), f.num(d.reviewsCount))}</h2>
-        {reviews.isLoading ? <Skeleton className="h-20" /> : reviews.data?.map((r, i) => (
+        {reviews.isLoading ? <Skeleton className="h-20" /> : !reviews.data?.length ? <p className="text-sm text-ink-500">{t('doctor.noReviews')}</p> : reviews.data.map((r, i) => (
           <div key={i} className="border-t border-border py-3 first:border-0">
             <div className="flex items-center justify-between"><span className="font-semibold">{r.name}</span><span className="text-amber-500" aria-label={t('a11y.rating', { r: r.stars })}>{'★'.repeat(r.stars)}</span></div>
             <p className="text-sm text-ink-700 dark:text-ink-500">{r.text[lang]}</p>
@@ -355,13 +357,13 @@ export function DoctorProfileScreen() {
         {(d) => (
           <div className="pb-24 md:grid md:grid-cols-[1fr_300px] md:gap-6 md:pb-0">
             <DoctorProfileView d={d} bookHref={(type) => href(`/app/book/${d.id}/slot?type=${type}`)} />
-            <div className="fixed inset-x-0 bottom-[60px] z-30 border-t border-border bg-surface/95 p-3 backdrop-blur md:static md:bottom-auto md:self-start md:rounded-card md:border md:p-4 md:shadow-card">
+            {d.acceptingBookings && <div className="fixed inset-x-0 bottom-[60px] z-30 border-t border-border bg-surface/95 p-3 backdrop-blur md:static md:bottom-auto md:self-start md:rounded-card md:border md:p-4 md:shadow-card">
               <div className="mx-auto flex max-w-lg gap-2 md:flex-col">
                 {d.fees.virtual != null && <Link href={href(`/app/book/${d.id}/type?type=virtual`)} className="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-button bg-gradient-brand px-3 text-sm font-bold text-white"><Video className="h-4 w-4" aria-hidden />{t('doctor.bookVirtual')}</Link>}
                 {d.fees.physical != null && <Link href={href(`/app/book/${d.id}/type?type=physical`)} className="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-button border border-border bg-surface px-3 text-sm font-bold text-cyan-700 dark:text-primary-300"><Stethoscope className="h-4 w-4" aria-hidden />{t('doctor.bookPhysical')}</Link>}
               </div>
               <div className="mt-3 hidden md:block"><PolicyBlock compact /></div>
-            </div>
+            </div>}
           </div>
         )}
       </QueryView>

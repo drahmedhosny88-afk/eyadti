@@ -13,14 +13,14 @@ const signedIn = { signedIn: true, onboarded: true, guest: false, locale: 'ar', 
 const guest = { signedIn: false, onboarded: false, guest: false, booking: {} };
 // [name, path, state, opts]
 const screens = [
-  ['site-home', '/', null, { full: true }], ['site-directory', '/doctors', null, { full: true }], ['site-doctor', '/doctors/ahmed-saleh', null, { full: true }],
+  ['site-home', '/', null, { full: true }], ['site-directory', '/doctors', null, { full: true }], ['site-doctor', '/doctors/heba-antar', null, { full: true }],
   ['site-specialty', '/specialties/cardiology', null], ['site-for-doctors', '/for-doctors', null, { full: true }], ['site-help', '/help', null],
   ['site-legal', '/legal/privacy', null], ['site-download', '/download', null], ['gallery', '/gallery', null, { full: true }],
-  ['01-invite', '/app/invite/ahmed-saleh', guest], ['01b-invite-invalid', '/app/invite/nope', guest], ['02-welcome', '/app/welcome', guest], ['03-phone', '/app/auth/phone', guest], ['03b-otp', '/app/auth/otp', guest],
+  ['01-invite', '/app/invite/heba-antar', guest], ['01b-invite-invalid', '/app/invite/nope', guest], ['02-welcome', '/app/welcome', guest], ['03-phone', '/app/auth/phone', guest], ['03b-otp', '/app/auth/otp', guest],
   ['04-profile', '/app/onboarding/profile', guest], ['05-medical', '/app/onboarding/medical', guest], ['06-family', '/app/onboarding/family', guest], ['07-consent', '/app/onboarding/consent', guest],
   ['08-home', '/app', signedIn, { full: true }], ['09-triage', '/app/triage', signedIn], ['10-search', '/app/doctors', signedIn], ['10b-search-empty', '/app/doctors?q=zzzz', signedIn],
   ['11-doctor-profile', '/app/doctors/d1', signedIn, { full: true }], ['12-type', '/app/book/d1/type?type=virtual', signedIn], ['13-slot', '/app/book/d1/slot?type=virtual', signedIn],
-  ['15b-fawry', '/app/book/d7/fawry?appt=a3', signedIn], ['15a-failed', '/app/book/d1/failed?appt=a1&reason=payment_declined', signedIn],
+  ['15b-fawry', '/app/book/d0/fawry?appt=a3', signedIn], ['15a-failed', '/app/book/d1/failed?appt=a1&reason=payment_declined', signedIn],
   ['17-appointments', '/app/appointments', signedIn], ['17b-cancel', '/app/appointments/a2?action=cancel', signedIn], ['17c-reschedule', '/app/appointments/a2?action=reschedule', signedIn],
   ['18-notifications', '/app/notifications', signedIn, { full: true }], ['19-prep', '/app/visit/a1/prep', signedIn], ['20-checkin', '/app/visit/a2/checkin', signedIn],
   ['21-waiting', '/app/visit/a1/waiting', signedIn], ['22-call', '/app/visit/a1/call', signedIn], ['24-no-show', '/app/visit/a1/no-show', signedIn],

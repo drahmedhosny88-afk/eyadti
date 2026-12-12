@@ -5,8 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import { addDays, startOfDay } from 'date-fns';
 import {
-  Activity, ArrowLeft, Baby, Bone, Brain, BrainCircuit, CalendarDays, Camera, Check, ChevronDown, Clock, CloudOff, Ear, FileText, Flower2, Globe, HeartPulse, Loader2, LogIn, MapPin, Phone,
-  ShieldCheck, Smile, Sparkles, Stethoscope, Upload, Users, Video, Zap, type LucideIcon,
+  Activity, ArrowLeft, Baby, CalendarDays, Camera, Check, ChevronDown, Clock, CloudOff, Droplet, FileText, Flower2, Globe, HeartPulse, Loader2, LogIn, MapPin, Phone, Pill,
+  Scissors, ShieldCheck, Sparkles, Stethoscope, Wind, Upload, Users, Video, Zap, type LucideIcon,
 } from 'lucide-react-native';
 import type { Appointment, Doctor, SpecialtyId, VisitType } from '@eyadti/types';
 import { api, doctorById } from '@eyadti/mocks';
@@ -15,9 +15,9 @@ import { Avatar, Badge, BottomSheet, Button, Card, DirIcon, EmptyState, ErrorSta
 import { useFmt, useNow, useT } from '@/lib/app';
 
 export const specialtyMeta: Record<SpecialtyId, { icon: LucideIcon; tone: TileTone }> = {
-  internal: { icon: Stethoscope, tone: 'teal' }, pediatrics: { icon: Baby, tone: 'blue' }, dermatology: { icon: Sparkles, tone: 'amber' },
-  gynecology: { icon: Flower2, tone: 'rose' }, cardiology: { icon: HeartPulse, tone: 'rose' }, orthopedics: { icon: Bone, tone: 'tealBlue' },
-  ent: { icon: Ear, tone: 'teal' }, psychiatry: { icon: Brain, tone: 'blue' }, neurology: { icon: BrainCircuit, tone: 'tealBlue' }, dentistry: { icon: Smile, tone: 'amber' },
+  general: { icon: Stethoscope, tone: 'teal' }, internal: { icon: Activity, tone: 'tealBlue' }, pediatrics: { icon: Baby, tone: 'blue' },
+  dermatology: { icon: Sparkles, tone: 'amber' }, gynecology: { icon: Flower2, tone: 'rose' }, cardiology: { icon: HeartPulse, tone: 'rose' },
+  chest: { icon: Wind, tone: 'blue' }, gastro: { icon: Pill, tone: 'teal' }, endocrinology: { icon: Droplet, tone: 'amber' }, surgery: { icon: Scissors, tone: 'tealBlue' },
 };
 
 /* ───────── TopBar + Screen ───────── */
@@ -95,7 +95,7 @@ export function DoctorCard({ d, compact }: { d: Doctor; compact?: boolean }) {
   if (compact) return (
     <Pressable onPress={open} accessibilityRole="button" accessibilityLabel={f.loc(d.name)} className="w-[210px] rounded-card border border-border bg-surface p-4">
       <View className="flex-row items-center gap-3"><Avatar name={f.loc(d.name)} size={46} online={d.onlineNow} /><View className="flex-1"><T w="bold" numberOfLines={1}>{f.loc(d.name)}</T><T className="text-xs text-ink-500" numberOfLines={1}>{t(`specialty.${d.specialty}`)}</T></View></View>
-      <View className="mt-3 flex-row items-center justify-between"><RatingStars value={d.rating} size={14} label={t('a11y.rating', { r: d.rating })} /><T w="bold" className="text-sm text-primary-700">{f.money(minFee)}</T></View>
+      <View className="mt-3 flex-row items-center justify-between">{d.reviewsCount > 0 ? <RatingStars value={d.rating} size={14} label={t('a11y.rating', { r: d.rating })} /> : <View />}<T w="bold" className="text-sm text-primary-700">{f.money(minFee)}</T></View>
     </Pressable>
   );
   return (
@@ -104,20 +104,21 @@ export function DoctorCard({ d, compact }: { d: Doctor; compact?: boolean }) {
         <Avatar name={f.loc(d.name)} size={60} online={d.onlineNow} />
         <View className="flex-1 gap-1">
           <View className="flex-row items-center gap-1.5"><T w="extrabold">{f.loc(d.name)}</T>{d.verified ? <ShieldCheck size={15} color={colors.secondary[600]} /> : null}</View>
-          <T className="text-sm text-ink-500">{f.loc(d.title)} · {t(`specialty.${d.specialty}`)}</T>
-          <View className="flex-row flex-wrap items-center gap-3"><RatingStars value={d.rating} count={f.num(d.reviewsCount)} size={14} label={t('a11y.rating', { r: d.rating })} />
+          <T className="text-sm text-ink-500">{d.title ? `${f.loc(d.title)} · ` : ''}{t(`specialty.${d.specialty}`)}</T>
+          <View className="flex-row flex-wrap items-center gap-3">{d.reviewsCount > 0 ? <RatingStars value={d.rating} count={f.num(d.reviewsCount)} size={14} label={t('a11y.rating', { r: d.rating })} /> : null}
             {d.clinic ? <View className="flex-row items-center gap-1"><MapPin size={13} color={colors.ink[500]} /><T className="text-xs text-ink-500">{t(`area.${d.clinic.area}`)}</T></View> : null}</View>
           <View className="mt-1 flex-row flex-wrap gap-1.5">
             {d.onlineNow ? <Badge tone="online" dot label={t('badges.onlineNow')} /> : null}
-            <Badge tone="verified" icon={ShieldCheck} label={t('badges.verified')} />
+            {d.verified ? <Badge tone="verified" icon={ShieldCheck} label={t('badges.verified')} /> : null}
+            {!d.acceptingBookings ? <Badge tone="warning" icon={Clock} label={t('badges.joiningSoon')} /> : d.reviewsCount === 0 && !d.demo ? <Badge tone="new" label={t('badges.newOnEyadti')} /> : null}
             {d.usesEyadtiErp ? <Badge tone="eyadti" icon={Zap} label={t('badges.eyadti')} /> : null}
           </View>
         </View>
       </View>
-      <View className="mt-3 flex-row items-center justify-between border-t border-border pt-3">
+      {d.acceptingBookings ? <View className="mt-3 flex-row items-center justify-between border-t border-border pt-3">
         <View className="flex-1 flex-row items-center gap-1.5"><Clock size={15} color={colors.primary[600]} /><T className="text-xs text-ink-500" numberOfLines={1}>{t('search.next')}: <T w="semibold" className="text-xs">{d.nextAvailable ? f.dateTime(d.nextAvailable) : '—'}</T></T></View>
         {d.fees.virtual != null ? <View className="flex-row items-center gap-1"><Video size={15} color={colors.ink[500]} /><T w="bold" className="text-sm">{f.money(d.fees.virtual)}</T></View> : <T w="bold" className="text-sm">{f.money(minFee)}</T>}
-      </View>
+      </View> : null}
     </Pressable>
   );
 }
