@@ -263,7 +263,7 @@ export function WaitingRoomScreen() {
         <View className="flex-row items-center justify-between pe-4"><TopBar back="/appointments" light /><NotRecorded dark /></View>
         <ScrollView contentContainerStyle={{ padding: 16, gap: 20, paddingBottom: insets.bottom + 24 }}>
           <SelfPreview style={{ aspectRatio: 4 / 3, borderRadius: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,.1)' }} />
-          {d ? <View className="flex-row items-center justify-center gap-3"><Avatar name={f.loc(d.name)} size={44} /><View><T w="bold" className="text-white">{f.loc(d.name)}</T><T className="text-sm text-white/70">{t(`specialty.${d.specialty}`)}</T></View></View> : null}
+          {d ? <View className="flex-row items-center justify-center gap-3"><Avatar gender={d.gender} name={f.loc(d.name)} size={44} /><View><T w="bold" className="text-white">{f.loc(d.name)}</T><T className="text-sm text-white/70">{t(`specialty.${d.specialty}`)}</T></View></View> : null}
           {!late ? (
             <View accessibilityLiveRegion="polite" className="items-center rounded-2xl border border-white/15 bg-white/10 p-5">
               <ActivityIndicator color="#5EEAD4" size="large" />
@@ -313,8 +313,8 @@ export function VideoRoomScreen() {
   return (
     <View className="flex-1 bg-[#06141B]">
       <Gradient kind="hero" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
-        {audioOnly ? <View className="items-center gap-3"><Avatar name={d ? f.loc(d.name) : '?'} size={120} /><Badge tone="dark" icon={Headphones} label={t('fallback.audioMode')} /></View>
-          : <View className="items-center gap-3"><Avatar name={d ? f.loc(d.name) : '?'} size={140} /><T w="extrabold" className="text-h2 text-white">{d ? f.loc(d.name) : ''}</T></View>}
+        {audioOnly ? <View className="items-center gap-3"><Avatar gender={d?.gender} name={d ? f.loc(d.name) : '?'} size={120} /><Badge tone="dark" icon={Headphones} label={t('fallback.audioMode')} /></View>
+          : <View className="items-center gap-3"><Avatar gender={d?.gender} name={d ? f.loc(d.name) : '?'} size={140} /><T w="extrabold" className="text-h2 text-white">{d ? f.loc(d.name) : ''}</T></View>}
       </Gradient>
       <View className="absolute inset-x-0 top-0 flex-row items-center justify-between gap-2 bg-black/30 px-4 pb-3" style={{ paddingTop: insets.top + 8 }}>
         <View className="flex-row items-center gap-2">

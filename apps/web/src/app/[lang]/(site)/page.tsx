@@ -47,7 +47,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
                   <p className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs"><Video className="h-3.5 w-3.5" />{t('visitType.virtual')}</p></div>
                 <div className="space-y-3 p-4">
                   {online.slice(0, 3).map((d) => (
-                    <div key={d.id} className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-3"><Avatar name={d.name[lang]} size={40} online />
+                    <div key={d.id} className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-3"><Avatar gender={d.gender} name={d.name[lang]} size={40} online />
                       <div className="flex-1"><p className="text-sm font-bold">{d.name[lang]}</p><p className="text-xs text-ink-500">{t(`specialty.${d.specialty}`)}</p></div><span className="text-xs font-bold text-primary-700">{money(d.fees.virtual ?? 0, c)}</span></div>
                   ))}
                 </div>
@@ -81,7 +81,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {online.map((d) => (
                 <Link key={d.id} href={lp(lang, `/doctors/${d.slug}`)} className="rounded-card border border-border bg-surface p-5 shadow-card transition hover:-translate-y-0.5 hover:border-primary-300">
-                  <Avatar name={d.name[lang]} size={64} online />
+                  <Avatar gender={d.gender} name={d.name[lang]} size={64} online />
                   <h3 className="mt-3 font-extrabold">{d.name[lang]}</h3><p className="text-sm text-ink-500">{t(`specialty.${d.specialty}`)}</p>
                   <div className="mt-3 flex flex-wrap gap-1.5"><Badge tone="online" dot>{t('badges.onlineNow')}</Badge>{d.usesEyadtiErp && <Badge tone="eyadti" icon={Zap}>{t('badges.eyadti')}</Badge>}</div>
                   <p className="mt-3 flex items-center justify-between text-sm"><span className="font-bold text-amber-500">★ {d.rating}</span><span className="font-bold">{money(d.fees.virtual ?? d.fees.physical ?? 0, c)}</span></p>

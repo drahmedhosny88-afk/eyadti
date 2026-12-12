@@ -30,7 +30,7 @@ export function VisitSummaryScreen() {
           empty={() => null}>
           {(s) => { const d = doctorById(s.prescription.doctorId)!; return (
             <div className="mx-auto max-w-2xl space-y-4 pt-2 print:max-w-none">
-              <Card className="flex items-center gap-3"><Avatar name={f.loc(d.name)} size={52} /><div className="flex-1"><p className="font-extrabold">{f.loc(d.name)}</p><p className="text-sm text-ink-500">{t(`specialty.${d.specialty}`)} · {f.date(s.prescription.issuedAt, 'd MMM yyyy')}</p></div></Card>
+              <Card className="flex items-center gap-3"><Avatar gender={d.gender} name={f.loc(d.name)} size={52} /><div className="flex-1"><p className="font-extrabold">{f.loc(d.name)}</p><p className="text-sm text-ink-500">{t(`specialty.${d.specialty}`)} · {f.date(s.prescription.issuedAt, 'd MMM yyyy')}</p></div></Card>
               <Card><h2 className="mb-1.5 font-extrabold">{t('summary.notes')}</h2><p className="text-ink-700 dark:text-ink-500" dir="auto">{s.notes}</p></Card>
 
               <Card className="overflow-hidden p-0">
@@ -122,7 +122,7 @@ export function FollowUpScreen() {
             return (
               <div className="mx-auto max-w-2xl space-y-5 pt-2">
                 <Card className="flex h-[420px] flex-col p-0">
-                  <div className="flex items-center gap-3 border-b border-border p-3"><Avatar name={f.loc(d.name)} size={40} /><div className="flex-1"><p className="font-bold">{f.loc(d.name)}</p>
+                  <div className="flex items-center gap-3 border-b border-border p-3"><Avatar gender={d.gender} name={f.loc(d.name)} size={40} /><div className="flex-1"><p className="font-bold">{f.loc(d.name)}</p>
                     <p className={cn('text-xs font-semibold', open ? 'text-success-700' : 'text-ink-500')}>{open ? t('followup.chatOpen', { t: f.countdown(until - now) }) : t('followup.chatClosed')}</p></div></div>
                   <div className="flex-1 space-y-2 overflow-auto p-3">
                     <div className="max-w-[85%] rounded-2xl bg-bg-alt px-3 py-2 text-sm">{t('call.doctorMsg')}</div>
@@ -185,7 +185,7 @@ export function ReviewScreen() {
             </div>
           ) : (
             <>
-              <div className="text-center">{d && <div className="mb-3 flex flex-col items-center gap-2"><Avatar name={f.loc(d.name)} size={64} /><p className="font-bold">{f.loc(d.name)}</p></div>}
+              <div className="text-center">{d && <div className="mb-3 flex flex-col items-center gap-2"><Avatar gender={d.gender} name={f.loc(d.name)} size={64} /><p className="font-bold">{f.loc(d.name)}</p></div>}
                 <div className="flex justify-center"><RatingStars value={stars} onChange={setStars} size={36} label={t('review.title')} /></div></div>
               <fieldset><legend className="mb-2 text-sm font-bold">{t('review.tags')}</legend><div className="flex flex-wrap gap-2">
                 {['on_time', 'clear', 'listened', 'friendly', 'thorough'].map((k) => <Chip key={k} selected={tags.includes(k)} onClick={() => setTags((x) => (x.includes(k) ? x.filter((y) => y !== k) : [...x, k]))}>{t(`review.t_${k}`)}</Chip>)}</div></fieldset>

@@ -18,13 +18,23 @@ export function Badge({ tone, icon: I, children, className, dot }: VariantProps<
 
 /* ───────── Avatar ───────── */
 const avatarGrads = ['bg-tile-teal', 'bg-tile-blue', 'bg-tile-tealBlue', 'bg-tile-amber', 'bg-tile-rose'];
-export function Avatar({ name, size = 48, online, className, label }: { name: string; size?: number; online?: boolean; className?: string; label?: string }) {
+/** Person silhouette (no initials): woman / man / neutral */
+export function PersonGlyph({ gender, size }: { gender?: 'male' | 'female'; size: number }) {
+  return (
+    <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden>
+      {gender === 'female' && <path d="M17 30c0-11 6.5-18 15-18s15 7 15 18v13c-4 2-9 2-12 0H29c-3 2-8 2-12 0z" fill="rgba(255,255,255,.55)" />}
+      <circle cx="32" cy="27" r={gender === 'female' ? 10 : 11} fill="#fff" />
+      {gender === 'male' && <path d="M21 25c0-8 5-13 11-13s11 5 11 13c-2-4-6-6-11-6s-9 2-11 6z" fill="rgba(255,255,255,.55)" />}
+      <path d={gender === 'female' ? 'M14 64c0-12 8-20 18-20s18 8 18 20z' : 'M11 64c0-12 9-21 21-21s21 9 21 21z'} fill="#fff" />
+    </svg>
+  );
+}
+export function Avatar({ name, size = 48, online, className, label, gender }: { name: string; size?: number; online?: boolean; className?: string; label?: string; gender?: 'male' | 'female' }) {
   const clean = name.replace(/^(Dr\.|د\.)\s*/, '');
-  const initials = clean.split(/\s+/).slice(0, 2).map((w) => w[0]).join('');
   const g = avatarGrads[[...clean].reduce((a, c) => a + c.charCodeAt(0), 0) % avatarGrads.length];
   return (
-    <span role="img" aria-label={label ?? name} className={cn('relative inline-flex flex-none items-center justify-center rounded-full font-bold text-white', g, className)} style={{ width: size, height: size, fontSize: size * 0.36 }}>
-      {initials}
+    <span role="img" aria-label={label ?? name} className={cn('relative inline-flex flex-none items-end justify-center overflow-hidden rounded-full', g, className)} style={{ width: size, height: size }}>
+      <PersonGlyph gender={gender} size={size} />
       {online && <span className="absolute bottom-0 end-0 h-3.5 w-3.5 rounded-full border-2 border-surface bg-success" aria-hidden />}
     </span>
   );

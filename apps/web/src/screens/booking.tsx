@@ -69,7 +69,7 @@ function StickySummary({ d }: { d: Doctor }) {
   return (
     <Card>
       <p className="mb-3 text-sm font-bold text-ink-500">{t('web.webapp.sticky')}</p>
-      <div className="flex items-center gap-3"><Avatar name={f.loc(d.name)} size={48} /><div><p className="font-extrabold">{f.loc(d.name)}</p><p className="text-sm text-ink-500">{t(`specialty.${d.specialty}`)}</p></div></div>
+      <div className="flex items-center gap-3"><Avatar gender={d.gender} name={f.loc(d.name)} size={48} /><div><p className="font-extrabold">{f.loc(d.name)}</p><p className="text-sm text-ink-500">{t(`specialty.${d.specialty}`)}</p></div></div>
       <dl className="mt-4 space-y-2 text-sm">
         <div className="flex justify-between gap-2"><dt className="text-ink-500">{t('booking.type')}</dt><dd className="font-semibold">{b.type ? t(`visitType.${b.type}`) : '—'}</dd></div>
         <div className="flex justify-between gap-2"><dt className="text-ink-500">{t('booking.when')}</dt><dd className="font-semibold">{b.slotStart ? f.dateTime(b.slotStart) : '—'}</dd></div>
@@ -149,7 +149,7 @@ function SummaryStep({ d, onPay }: { d: Doctor; onPay: () => void }) {
     <section className="space-y-4">
       <Card className="space-y-3">
         <div className="flex items-center justify-between gap-3"><span className="text-sm text-ink-500">{t('booking.patient')}</span><ProfileSwitcher compact /></div>
-        <Row label={t('booking.doctor')} value={<span className="flex items-center gap-2"><Avatar name={f.loc(d.name)} size={28} />{f.loc(d.name)}</span>} />
+        <Row label={t('booking.doctor')} value={<span className="flex items-center gap-2"><Avatar gender={d.gender} name={f.loc(d.name)} size={28} />{f.loc(d.name)}</span>} />
         <Row label={t('booking.type')} value={t(`visitType.${type}`)} />
         <Row label={t('booking.when')} value={f.dateTime(b.slotStart)} />
         {type === 'physical' && d.clinic && <Row label={t('confirm.address')} value={f.loc(d.clinic.address)} />}
@@ -332,7 +332,7 @@ export function ConfirmationScreen() {
         <p className="text-sm text-ink-500">{t('confirm.body', { ref: f.num(a.id.slice(-6).toUpperCase()) })}</p>
       </div>
       <Card className="space-y-3">
-        <div className="flex items-center gap-3"><Avatar name={f.loc(d.name)} size={52} /><div><p className="font-extrabold">{f.loc(d.name)}</p><p className="text-sm text-ink-500">{t(`specialty.${d.specialty}`)}</p></div></div>
+        <div className="flex items-center gap-3"><Avatar gender={d.gender} name={f.loc(d.name)} size={52} /><div><p className="font-extrabold">{f.loc(d.name)}</p><p className="text-sm text-ink-500">{t(`specialty.${d.specialty}`)}</p></div></div>
         <Row label={t('booking.type')} value={t(`visitType.${a.type}`)} />
         <Row label={t('booking.when')} value={f.dateTime(a.start)} />
         {member && <Row label={t('booking.patient')} value={member} />}

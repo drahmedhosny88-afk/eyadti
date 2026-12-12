@@ -13,7 +13,9 @@ export type SpecialtyId =
 export type AreaId =
   | 'nasr_city' | 'mataria' | 'alexandria' | 'damanhour' | 'kom_hamada' | 'itay_elbaroud' | 'beheira' | 'kafr_elsheikh'
   | 'desouk' | 'baltim' | 'tanta' | 'mahalla' | 'qutur' | 'kafr_elzayat' | 'menoufia' | 'sharkia' | 'damietta' | 'canal'
-  | 'beni_suef' | 'assiut' | 'sohag' | 'qena';
+  | 'beni_suef' | 'assiut' | 'sohag' | 'qena'
+  /** outside Egypt */
+  | 'libya';
 
 export interface Localized { ar: string; en: string }
 

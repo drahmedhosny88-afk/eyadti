@@ -7,7 +7,7 @@ import {
   ArrowRight, Bell, CalendarClock, ClipboardList, Globe, HeartPulse, Languages, MapPin, Navigation, Search, ShieldCheck, SlidersHorizontal, Star, Stethoscope, Video, X, Zap,
 } from 'lucide-react';
 import type { AreaId, Doctor, DoctorFilters, SpecialtyId, VisitType } from '@eyadti/types';
-import { api, areaIds, doctorById, specialtyIds } from '@eyadti/mocks';
+import { api, areaIds, doctorById, isAbroad, specialtyIds } from '@eyadti/mocks';
 import { canJoin, durations, redFlags, severities, symptoms, track, triageResult, useApp, type RedFlag, type TriageAnswers } from '@eyadti/core';
 import { cn } from '@/lib/cn';
 import { useFmt, useHref, useNow } from '@/lib/hooks';
@@ -66,7 +66,7 @@ export function HomeScreen() {
             <SectionHeader title={t('home.upcoming')} href={href('/app/appointments')} linkLabel={t('common.seeAll')} />
             <Card className="border-primary-100 bg-gradient-to-br from-primary-50 to-surface dark:from-primary-600/10">
               <div className="flex items-center gap-3">
-                <Avatar name={f.loc(d.name)} size={52} />
+                <Avatar gender={d.gender} name={f.loc(d.name)} size={52} />
                 <div className="flex-1"><p className="font-extrabold">{f.loc(d.name)}</p><p className="text-sm text-ink-500">{t(`visitType.${upcoming.type}`)} · {f.dateTime(upcoming.start)}</p></div>
               </div>
               <div className="mt-3 flex items-center justify-between gap-3">
@@ -93,7 +93,7 @@ export function HomeScreen() {
           <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 md:mx-0 md:px-0">
             {myDoctors.map((d) => (
               <Link key={d.id} href={href(`/app/book/${d.id}/type`)} className="flex w-[104px] flex-none flex-col items-center gap-1.5 rounded-card border border-border bg-surface p-3 text-center">
-                <Avatar name={f.loc(d.name)} size={52} online={d.onlineNow} /><span className="line-clamp-1 text-xs font-bold">{f.loc(d.name)}</span>
+                <Avatar gender={d.gender} name={f.loc(d.name)} size={52} online={d.onlineNow} /><span className="line-clamp-1 text-xs font-bold">{f.loc(d.name)}</span>
                 <span className="text-[11px] font-semibold text-primary-700 dark:text-primary-300">{t('home.rebook')}</span>
               </Link>
             ))}
@@ -282,10 +282,14 @@ export function SearchScreen() {
               <section aria-labelledby="fq"><h2 id="fq" className="mb-3 text-h2">{t('finder.q2')}</h2>
                 <div className="grid gap-2 sm:grid-cols-2">
                   <button onClick={() => setSt({ ...st, area: 'all' })} className={option}><span className="flex items-center gap-3"><Globe className="h-5 w-5 text-primary-600" aria-hidden /><span className="font-bold">{t('finder.allAreas')}</span></span><span className="whitespace-nowrap text-sm text-ink-500">{t(inSpec.length === 1 ? 'finder.countOne' : 'finder.count', { n: fm.num(inSpec.length) })}</span></button>
-                  {areaList.map(({ a, n, b }) => <button key={a} onClick={() => setSt({ ...st, area: a })} className={option}>
-                    <span className="flex items-center gap-3"><MapPin className="h-5 w-5 text-primary-600" aria-hidden /><span className="font-bold">{t(`area.${a}`)}</span></span>
-                    <span className="whitespace-nowrap text-end text-sm text-ink-500">{t(n === 1 ? 'finder.countOne' : 'finder.count', { n: fm.num(n) })}{b > 0 && <span className="block text-xs text-success-700">{t('finder.bookable', { n: fm.num(b) })}</span>}</span></button>)}
-                </div></section>
+                </div>
+                {([['insideEgypt', areaList.filter((x) => !isAbroad(x.a))], ['outsideEgypt', areaList.filter((x) => isAbroad(x.a))]] as const).map(([g, items]) => items.length > 0 && (
+                  <div key={g} className="mt-4"><h3 className="mb-2 flex items-center gap-2 text-sm font-bold text-ink-500"><Globe className="h-4 w-4" aria-hidden />{t(`finder.${g}`)}</h3>
+                    <div className="grid gap-2 sm:grid-cols-2">{items.map(({ a, n, b }) => <button key={a} onClick={() => setSt({ ...st, area: a })} className={option}>
+                      <span className="flex items-center gap-3"><MapPin className="h-5 w-5 text-primary-600" aria-hidden /><span className="font-bold">{t(`area.${a}`)}</span></span>
+                      <span className="whitespace-nowrap text-end text-sm text-ink-500">{t(n === 1 ? 'finder.countOne' : 'finder.count', { n: fm.num(n) })}{b > 0 && <span className="block text-xs text-success-700">{t('finder.bookable', { n: fm.num(b) })}</span>}</span></button>)}</div>
+                  </div>))}
+              </section>
             )}
             {step === 2 && (
               <section aria-labelledby="fq" className="space-y-3"><h2 id="fq" className="text-h2">{t('finder.q3')}</h2>
@@ -297,7 +301,7 @@ export function SearchScreen() {
                 {list.length === 0 ? <EmptyState title={t('search.emptyTitle')} body={t('finder.none')} /> : (
                   <ul className="grid gap-3 lg:grid-cols-2">{list.map((d) => (
                     <li key={d.id}><Card className="flex items-center gap-3.5 p-4">
-                      <Avatar name={fm.loc(d.name)} size={52} online={d.onlineNow} />
+                      <Avatar gender={d.gender} name={fm.loc(d.name)} size={52} online={d.onlineNow} />
                       <div className="min-w-0 flex-1">
                         <p className="font-extrabold">{fm.loc(d.name)}</p>
                         <p className="text-sm text-ink-500">{t(`specialty.${d.specialty}`)}{d.clinic ? ` · ${t(`area.${d.clinic.area}`)}` : ''}</p>
@@ -311,7 +315,7 @@ export function SearchScreen() {
             )}
             {step === 3 && doctor && (
               <section aria-labelledby="fq" className="space-y-4"><h2 id="fq" className="text-h2">{t('finder.q4')}</h2>
-                <Card className="flex items-center gap-3.5 p-4"><Avatar name={fm.loc(doctor.name)} size={48} online={doctor.onlineNow} />
+                <Card className="flex items-center gap-3.5 p-4"><Avatar gender={doctor.gender} name={fm.loc(doctor.name)} size={48} online={doctor.onlineNow} />
                   <div className="min-w-0 flex-1"><p className="font-extrabold">{fm.loc(doctor.name)}</p><p className="text-sm text-ink-500">{t(`specialty.${doctor.specialty}`)}{doctor.clinic ? ` · ${t(`area.${doctor.clinic.area}`)}` : ''}</p></div></Card>
                 <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t('search.visitType')}>
                   {(['virtual', 'physical'] as const).filter((ty) => doctor.fees[ty] != null).map((ty) => (
@@ -345,7 +349,7 @@ export function DoctorProfileView({ d, bookHref, slotsPreview = true }: { d: Doc
       <Card className="overflow-hidden p-0">
         <div className="h-20 bg-gradient-hero" />
         <div className="-mt-10 px-5 pb-5">
-          <Avatar name={f.loc(d.name)} size={84} online={d.onlineNow} className="ring-4 ring-surface" />
+          <Avatar gender={d.gender} name={f.loc(d.name)} size={84} online={d.onlineNow} className="ring-4 ring-surface" />
           <h1 className="mt-3 text-h1">{f.loc(d.name)}</h1>
           <p className="text-ink-500">{[d.title && f.loc(d.title), t(`specialty.${d.specialty}`), d.clinic && t(`area.${d.clinic.area}`), d.yearsExperience != null && t('doctor.years', { n: f.num(d.yearsExperience) })].filter(Boolean).join(' · ')}</p>
           <div className="mt-3 flex flex-wrap gap-1.5">

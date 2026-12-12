@@ -94,14 +94,14 @@ export function DoctorCard({ d, compact }: { d: Doctor; compact?: boolean }) {
   const open = () => router.push(`/doctor/${d.id}`);
   if (compact) return (
     <Pressable onPress={open} accessibilityRole="button" accessibilityLabel={f.loc(d.name)} className="w-[210px] rounded-card border border-border bg-surface p-4">
-      <View className="flex-row items-center gap-3"><Avatar name={f.loc(d.name)} size={46} online={d.onlineNow} /><View className="flex-1"><T w="bold" numberOfLines={1}>{f.loc(d.name)}</T><T className="text-xs text-ink-500" numberOfLines={1}>{t(`specialty.${d.specialty}`)}</T></View></View>
+      <View className="flex-row items-center gap-3"><Avatar gender={d.gender} name={f.loc(d.name)} size={46} online={d.onlineNow} /><View className="flex-1"><T w="bold" numberOfLines={1}>{f.loc(d.name)}</T><T className="text-xs text-ink-500" numberOfLines={1}>{t(`specialty.${d.specialty}`)}</T></View></View>
       <View className="mt-3 flex-row items-center justify-between">{d.reviewsCount > 0 ? <RatingStars value={d.rating} size={14} label={t('a11y.rating', { r: d.rating })} /> : <View />}<T w="bold" className="text-sm text-primary-700">{f.money(minFee)}</T></View>
     </Pressable>
   );
   return (
     <Pressable onPress={open} accessibilityRole="button" accessibilityLabel={f.loc(d.name)} className="rounded-card border border-border bg-surface p-4">
       <View className="flex-row gap-3.5">
-        <Avatar name={f.loc(d.name)} size={60} online={d.onlineNow} />
+        <Avatar gender={d.gender} name={f.loc(d.name)} size={60} online={d.onlineNow} />
         <View className="flex-1 gap-1">
           <View className="flex-row items-center gap-1.5"><T w="extrabold">{f.loc(d.name)}</T>{d.verified ? <ShieldCheck size={15} color={colors.secondary[600]} /> : null}</View>
           <T className="text-sm text-ink-500">{d.title ? `${f.loc(d.title)} · ` : ''}{t(`specialty.${d.specialty}`)}</T>
@@ -171,7 +171,7 @@ export function AppointmentCard({ a, actions }: { a: Appointment; actions?: Reac
   return (
     <Card>
       <View className="flex-row gap-3">
-        <Avatar name={f.loc(d.name)} size={50} />
+        <Avatar gender={d.gender} name={f.loc(d.name)} size={50} />
         <View className="flex-1 gap-1">
           <View className="flex-row items-center justify-between gap-2"><T w="extrabold" className="flex-1">{f.loc(d.name)}</T><Badge tone={tone} label={t(`status.${a.status}`)} /></View>
           <T className="text-sm text-ink-500">{t(`specialty.${d.specialty}`)}</T>

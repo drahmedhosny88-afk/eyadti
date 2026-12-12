@@ -24,7 +24,7 @@ export function VisitSummaryScreen() {
           <QueryView q={q} skeleton={<View className="gap-3"><Skeleton className="h-32 rounded-card" /><Skeleton className="h-64 rounded-card" /></View>}>
             {(s) => { const d = doctorById(s.prescription.doctorId)!; return (
               <View className="gap-4">
-                <Card className="flex-row items-center gap-3"><Avatar name={f.loc(d.name)} size={52} /><View className="flex-1"><T w="extrabold">{f.loc(d.name)}</T><T className="text-sm text-ink-500">{t(`specialty.${d.specialty}`)} · {f.date(s.prescription.issuedAt, 'd MMM yyyy')}</T></View></Card>
+                <Card className="flex-row items-center gap-3"><Avatar gender={d.gender} name={f.loc(d.name)} size={52} /><View className="flex-1"><T w="extrabold">{f.loc(d.name)}</T><T className="text-sm text-ink-500">{t(`specialty.${d.specialty}`)} · {f.date(s.prescription.issuedAt, 'd MMM yyyy')}</T></View></Card>
                 <Card><T w="extrabold" className="mb-1.5">{t('summary.notes')}</T><T className="text-ink-700">{s.notes}</T></Card>
                 <Card className="overflow-hidden p-0">
                   <View className="flex-row flex-wrap items-center justify-between gap-2 bg-primary-600 px-4 py-3">
@@ -114,7 +114,7 @@ export function FollowUpScreen() {
             return (
               <View className="gap-4">
                 <Card className="h-[400px] p-0">
-                  <View className="flex-row items-center gap-3 border-b border-border p-3"><Avatar name={f.loc(d.name)} size={40} /><View className="flex-1"><T w="bold">{f.loc(d.name)}</T>
+                  <View className="flex-row items-center gap-3 border-b border-border p-3"><Avatar gender={d.gender} name={f.loc(d.name)} size={40} /><View className="flex-1"><T w="bold">{f.loc(d.name)}</T>
                     <T w="semibold" className={`text-xs ${open ? 'text-success-700' : 'text-ink-500'}`}>{open ? t('followup.chatOpen', { t: f.countdown(until - now) }) : t('followup.chatClosed')}</T></View></View>
                   <ScrollView className="flex-1" contentContainerStyle={{ padding: 12, gap: 8 }}>
                     <View className="max-w-[85%] self-start rounded-2xl bg-bg-alt px-3 py-2"><T className="text-sm">{t('call.doctorMsg')}</T></View>
@@ -174,7 +174,7 @@ export function ReviewScreen() {
           </View>
         ) : (
           <>
-            <View className="items-center gap-2">{d ? <><Avatar name={f.loc(d.name)} size={64} /><T w="bold">{f.loc(d.name)}</T></> : null}<RatingStars value={stars} onChange={setStars} size={38} label={t('review.title')} /></View>
+            <View className="items-center gap-2">{d ? <><Avatar gender={d.gender} name={f.loc(d.name)} size={64} /><T w="bold">{f.loc(d.name)}</T></> : null}<RatingStars value={stars} onChange={setStars} size={38} label={t('review.title')} /></View>
             <View><T w="bold" className="mb-2 text-sm">{t('review.tags')}</T><View className="flex-row flex-wrap gap-2">
               {['on_time', 'clear', 'listened', 'friendly', 'thorough'].map((k) => <Chip key={k} label={t(`review.t_${k}`)} selected={tags.includes(k)} onPress={() => setTags((x) => (x.includes(k) ? x.filter((y) => y !== k) : [...x, k]))} />)}</View></View>
             <Input label={t('review.comment')} placeholder={t('review.commentPh')} value={comment} onChangeText={setComment} multiline className="min-h-[88px]" />

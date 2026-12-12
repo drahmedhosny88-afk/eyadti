@@ -1,4 +1,22 @@
-{ "name": "@eyadti/ui-mobile", "version": "0.1.0", "private": true, "main": "src/index.tsx", "types": "src/index.tsx",
-  "peerDependencies": { "react": "*", "react-native": "*", "expo-linear-gradient": "*", "lucide-react-native": "*", "nativewind": "*" },
-  "dependencies": { "@eyadti/tokens": "workspace:*", "@eyadti/core": "workspace:*" },
-  "scripts": { "typecheck": "tsc --noEmit" } }
+{
+  "name": "@eyadti/ui-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/index.tsx",
+  "types": "src/index.tsx",
+  "peerDependencies": {
+    "react": "*",
+    "react-native": "*",
+    "expo-linear-gradient": "*",
+    "lucide-react-native": "*",
+    "nativewind": "*",
+    "react-native-svg": "*"
+  },
+  "dependencies": {
+    "@eyadti/tokens": "workspace:*",
+    "@eyadti/core": "workspace:*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

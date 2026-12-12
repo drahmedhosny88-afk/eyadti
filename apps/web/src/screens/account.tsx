@@ -42,7 +42,7 @@ export function AccountScreen() {
     <RequireAuth>
       <div className="space-y-5 px-4 md:px-0">
         <TopBar title={t('account.title')} />
-        {me.data && <Card className="flex items-center gap-3"><Avatar name={me.data.name} size={56} /><div><p className="text-h2">{me.data.name}</p><p className="text-sm text-ink-500" dir="ltr">{me.data.phone}</p></div></Card>}
+        {me.data && <Card className="flex items-center gap-3"><Avatar gender={me.data.gender} name={me.data.name} size={56} /><div><p className="text-h2">{me.data.name}</p><p className="text-sm text-ink-500" dir="ltr">{me.data.phone}</p></div></Card>}
         <Group>
           <Row icon={User} label={t('account.personal')} href={href('/app/account/personal')} />
           <Row icon={ClipboardList} label={t('account.medical')} href={href('/app/account/medical')} />

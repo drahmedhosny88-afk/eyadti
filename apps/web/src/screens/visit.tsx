@@ -293,7 +293,7 @@ export function WaitingRoomScreen() {
         <div className="flex items-center justify-between"><TopBar back={href('/app/appointments')} transparent /><NotRecorded dark /></div>
         <div className="mx-auto max-w-md space-y-5 text-center">
           <SelfPreview className="mx-auto aspect-[4/3] w-full rounded-3xl border border-white/10" />
-          {d && <div className="flex items-center justify-center gap-3"><Avatar name={f.loc(d.name)} size={44} /><div className="text-start"><p className="font-bold">{f.loc(d.name)}</p><p className="text-sm text-white/70">{t(`specialty.${d.specialty}`)}</p></div></div>}
+          {d && <div className="flex items-center justify-center gap-3"><Avatar gender={d.gender} name={f.loc(d.name)} size={44} /><div className="text-start"><p className="font-bold">{f.loc(d.name)}</p><p className="text-sm text-white/70">{t(`specialty.${d.specialty}`)}</p></div></div>}
           {!late ? (
             <div className="glass rounded-2xl p-5" aria-live="polite">
               <Loader2 className="mx-auto h-7 w-7 animate-spin text-primary-300" aria-hidden />
@@ -344,9 +344,9 @@ export function VideoRoomScreen() {
         {/* remote video (mock) */}
         <div className="absolute inset-0 bg-gradient-hero">
           {audioOnly ? (
-            <div className="flex h-full flex-col items-center justify-center gap-3"><Avatar name={d ? f.loc(d.name) : '?'} size={120} /><Badge tone="dark" icon={Headphones}>{t('fallback.audioMode')}</Badge></div>
+            <div className="flex h-full flex-col items-center justify-center gap-3"><Avatar gender={d?.gender} name={d ? f.loc(d.name) : '?'} size={120} /><Badge tone="dark" icon={Headphones}>{t('fallback.audioMode')}</Badge></div>
           ) : (
-            <div className="flex h-full items-center justify-center"><div className="flex flex-col items-center gap-3 opacity-90"><Avatar name={d ? f.loc(d.name) : '?'} size={140} /><p className="text-h2">{d && f.loc(d.name)}</p></div></div>
+            <div className="flex h-full items-center justify-center"><div className="flex flex-col items-center gap-3 opacity-90"><Avatar gender={d?.gender} name={d ? f.loc(d.name) : '?'} size={140} /><p className="text-h2">{d && f.loc(d.name)}</p></div></div>
           )}
         </div>
         {/* top bar */}

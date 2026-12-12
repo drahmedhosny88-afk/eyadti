@@ -4,63 +4,66 @@ import type { AreaId, Doctor, SpecialtyId } from '@eyadti/types';
  * Physician roster — imported from "Telemedicine leads" sheet (51 doctors: name, specialty, territory, onboarded).
  * Only those facts come from the sheet. Everything else here is DEMO data and must be replaced with
  * what each physician provides at onboarding: fees, availability, clinic address.
- * Deliberately NOT invented for real people: ratings, reviews, syndicate number, years of experience, title, gender.
+ * Deliberately NOT invented for real people: ratings, reviews, syndicate number, years of experience, title.
+ * Gender is inferred from the first name only to pick a man/woman avatar icon — confirm with each physician.
  * Arabic spellings are transliterations — confirm with each physician.
  * Doctors not yet onboarded are listed but not bookable.
  */
-type Row = [en: string, ar: string, sp: SpecialtyId, area: AreaId, onboarded: boolean];
+type Row = [en: string, ar: string, sp: SpecialtyId, area: AreaId, onboarded: boolean, gender: 'male' | 'female'];
 const rows: Row[] = [
-  ['Heba Antar', 'هبة عنتر', 'dermatology', 'nasr_city', true],
-  ['Mohamed Magdy Basal', 'محمد مجدي بصل', 'gynecology', 'damanhour', true],
-  ['Mai El Malla', 'مي الملا', 'dermatology', 'damietta', true],
-  ['Tarek Shafea', 'طارق شافع', 'general', 'alexandria', false],
-  ['Mahmoud Nageh', 'محمود ناجح', 'pediatrics', 'qena', false],
-  ['Abdel Gawad El Aghory', 'عبد الجواد الأغوري', 'endocrinology', 'kafr_elsheikh', false],
-  ['Mohamed Sabry', 'محمد صبري', 'gynecology', 'menoufia', true],
-  ['Asmaa Abdallah', 'أسماء عبد الله', 'dermatology', 'canal', true],
-  ['Abbas El Massah', 'عباس المساح', 'gynecology', 'sharkia', true],
-  ['Ahmed Soror', 'أحمد سرور', 'gynecology', 'damanhour', false],
-  ['Dina Hijazy', 'دينا حجازي', 'gynecology', 'tanta', false],
-  ['Dina El Najjar', 'دينا النجار', 'gynecology', 'tanta', false],
-  ['Alice Bassem', 'أليس باسم', 'dermatology', 'mataria', true],
-  ['Ahmed El Moazen', 'أحمد المؤذن', 'pediatrics', 'kom_hamada', true],
-  ['Ahmed Abo Omar', 'أحمد أبو عمر', 'internal', 'kafr_elsheikh', false],
-  ['Mohamed El Maadawy', 'محمد المعداوي', 'internal', 'alexandria', false],
-  ['Mohamed El Sheikh', 'محمد الشيخ', 'chest', 'baltim', true],
-  ['Ahmed Belal', 'أحمد بلال', 'internal', 'damanhour', false],
-  ['Mohamed Metwally', 'محمد متولي', 'internal', 'alexandria', false],
-  ['Ahmed Ragab Eissa', 'أحمد رجب عيسى', 'internal', 'beheira', false],
-  ['Hossam El Esawy', 'حسام العيسوي', 'chest', 'nasr_city', false],
-  ['Saad El Gamal', 'سعد الجمال', 'pediatrics', 'mahalla', false],
-  ['Amina El Karouty', 'أمينة الكروتي', 'dermatology', 'qutur', false],
-  ['Mohamed Farouk', 'محمد فاروق', 'surgery', 'alexandria', false],
-  ['Mohamed Abdallah', 'محمد عبد الله', 'internal', 'kafr_elsheikh', false],
-  ['Motaz Khatab', 'معتز خطاب', 'surgery', 'kafr_elsheikh', true],
-  ['Mohamed El Kady', 'محمد القاضي', 'gastro', 'kafr_elsheikh', false],
-  ['Eman El Attar', 'إيمان العطار', 'pediatrics', 'sharkia', false],
-  ['Alaa El Kadeem', 'علاء القديم', 'gynecology', 'desouk', true],
-  ['Hossam Dowair', 'حسام دوير', 'gynecology', 'desouk', true],
-  ['Huda Abuzeid', 'هدى أبو زيد', 'gynecology', 'desouk', false],
-  ['Mohamed Salem', 'محمد سالم', 'gynecology', 'desouk', true],
-  ['Ahmed Shouman', 'أحمد شومان', 'chest', 'sharkia', false],
-  ['Rasha Sarhan', 'رشا سرحان', 'dermatology', 'canal', false],
-  ['Mohamed El Sharkawy', 'محمد الشرقاوي', 'gastro', 'mahalla', true],
-  ['Mohammed Hesham', 'محمد هشام', 'internal', 'sohag', false],
-  ['Mohamed Kamal Darweesh', 'محمد كمال درويش', 'chest', 'assiut', false],
-  ['Ahmed Mohamed Yousry', 'أحمد محمد يسري', 'internal', 'beni_suef', false],
-  ['Ahmed Sherin', 'أحمد شيرين', 'cardiology', 'alexandria', false],
-  ['Mohamed Naguib', 'محمد نجيب', 'gynecology', 'sharkia', true],
-  ['Ebtsaam Ahmed Marey', 'ابتسام أحمد مرعي', 'dermatology', 'beni_suef', true],
-  ['Ehab El Said', 'إيهاب السعيد', 'chest', 'sharkia', true],
-  ['Mohamed El Selsely', 'محمد السلسيلي', 'chest', 'kafr_elzayat', false],
-  ['Mahmoud Nagy', 'محمود ناجي', 'internal', 'mahalla', false],
-  ['Mohamed Haidar', 'محمد حيدر', 'gastro', 'mahalla', false],
-  ['Omar Hamdy', 'عمر حمدي', 'pediatrics', 'itay_elbaroud', true],
-  ['Anwar Naseef', 'أنور نصيف', 'cardiology', 'damanhour', true],
-  ['Mostafa Ghazy', 'مصطفى غازي', 'gastro', 'mahalla', false],
-  ['Tarek Ewais', 'طارق عويس', 'pediatrics', 'desouk', true],
-  ['Ahmed Ghanem', 'أحمد غانم', 'pediatrics', 'sharkia', true],
-  ['Walid Seif', 'وليد سيف', 'gastro', 'kom_hamada', true],
+  ['Heba Antar', 'هبة عنتر', 'dermatology', 'nasr_city', true, 'female'],
+  ['Mohamed Magdy Basal', 'محمد مجدي بصل', 'gynecology', 'damanhour', true, 'male'],
+  ['Mai El Malla', 'مي الملا', 'dermatology', 'damietta', true, 'female'],
+  ['Tarek Shafea', 'طارق شافع', 'general', 'alexandria', false, 'male'],
+  ['Mahmoud Nageh', 'محمود ناجح', 'pediatrics', 'qena', false, 'male'],
+  ['Abdel Gawad El Aghory', 'عبد الجواد الأغوري', 'endocrinology', 'kafr_elsheikh', false, 'male'],
+  ['Mohamed Sabry', 'محمد صبري', 'gynecology', 'menoufia', true, 'male'],
+  ['Asmaa Abdallah', 'أسماء عبد الله', 'dermatology', 'canal', true, 'female'],
+  ['Abbas El Massah', 'عباس المساح', 'gynecology', 'sharkia', true, 'male'],
+  ['Ahmed Soror', 'أحمد سرور', 'gynecology', 'damanhour', false, 'male'],
+  ['Dina Hijazy', 'دينا حجازي', 'gynecology', 'tanta', false, 'female'],
+  ['Dina El Najjar', 'دينا النجار', 'gynecology', 'tanta', false, 'female'],
+  ['Alice Bassem', 'أليس باسم', 'dermatology', 'mataria', true, 'female'],
+  ['Ahmed El Moazen', 'أحمد المؤذن', 'pediatrics', 'kom_hamada', true, 'male'],
+  ['Ahmed Abo Omar', 'أحمد أبو عمر', 'internal', 'kafr_elsheikh', false, 'male'],
+  ['Mohamed El Maadawy', 'محمد المعداوي', 'internal', 'alexandria', false, 'male'],
+  ['Mohamed El Sheikh', 'محمد الشيخ', 'chest', 'baltim', true, 'male'],
+  ['Ahmed Belal', 'أحمد بلال', 'internal', 'damanhour', false, 'male'],
+  ['Mohamed Metwally', 'محمد متولي', 'internal', 'alexandria', false, 'male'],
+  ['Ahmed Ragab Eissa', 'أحمد رجب عيسى', 'internal', 'beheira', false, 'male'],
+  ['Hossam El Esawy', 'حسام العيسوي', 'chest', 'nasr_city', false, 'male'],
+  ['Saad El Gamal', 'سعد الجمال', 'pediatrics', 'mahalla', false, 'male'],
+  ['Amina El Karouty', 'أمينة الكروتي', 'dermatology', 'qutur', false, 'female'],
+  ['Mohamed Farouk', 'محمد فاروق', 'surgery', 'alexandria', false, 'male'],
+  ['Mohamed Abdallah', 'محمد عبد الله', 'internal', 'kafr_elsheikh', false, 'male'],
+  ['Motaz Khatab', 'معتز خطاب', 'surgery', 'kafr_elsheikh', true, 'male'],
+  ['Mohamed El Kady', 'محمد القاضي', 'gastro', 'kafr_elsheikh', false, 'male'],
+  ['Eman El Attar', 'إيمان العطار', 'pediatrics', 'sharkia', false, 'female'],
+  ['Alaa El Kadeem', 'علاء القديم', 'gynecology', 'desouk', true, 'male'],
+  ['Hossam Dowair', 'حسام دوير', 'gynecology', 'desouk', true, 'male'],
+  ['Huda Abuzeid', 'هدى أبو زيد', 'gynecology', 'desouk', false, 'female'],
+  ['Mohamed Salem', 'محمد سالم', 'gynecology', 'desouk', true, 'male'],
+  ['Ahmed Shouman', 'أحمد شومان', 'chest', 'sharkia', false, 'male'],
+  ['Rasha Sarhan', 'رشا سرحان', 'dermatology', 'canal', false, 'female'],
+  ['Mohamed El Sharkawy', 'محمد الشرقاوي', 'gastro', 'mahalla', true, 'male'],
+  ['Mohammed Hesham', 'محمد هشام', 'internal', 'sohag', false, 'male'],
+  ['Mohamed Kamal Darweesh', 'محمد كمال درويش', 'chest', 'assiut', false, 'male'],
+  ['Ahmed Mohamed Yousry', 'أحمد محمد يسري', 'internal', 'beni_suef', false, 'male'],
+  ['Ahmed Sherin', 'أحمد شيرين', 'cardiology', 'alexandria', false, 'male'],
+  ['Mohamed Naguib', 'محمد نجيب', 'gynecology', 'sharkia', true, 'male'],
+  ['Ebtsaam Ahmed Marey', 'ابتسام أحمد مرعي', 'dermatology', 'beni_suef', true, 'female'],
+  ['Ehab El Said', 'إيهاب السعيد', 'chest', 'sharkia', true, 'male'],
+  ['Mohamed El Selsely', 'محمد السلسيلي', 'chest', 'kafr_elzayat', false, 'male'],
+  ['Mahmoud Nagy', 'محمود ناجي', 'internal', 'mahalla', false, 'male'],
+  ['Mohamed Haidar', 'محمد حيدر', 'gastro', 'mahalla', false, 'male'],
+  ['Omar Hamdy', 'عمر حمدي', 'pediatrics', 'itay_elbaroud', true, 'male'],
+  ['Anwar Naseef', 'أنور نصيف', 'cardiology', 'damanhour', true, 'male'],
+  ['Mostafa Ghazy', 'مصطفى غازي', 'gastro', 'mahalla', false, 'male'],
+  ['Tarek Ewais', 'طارق عويس', 'pediatrics', 'desouk', true, 'male'],
+  ['Ahmed Ghanem', 'أحمد غانم', 'pediatrics', 'sharkia', true, 'male'],
+  ['Walid Seif', 'وليد سيف', 'gastro', 'kom_hamada', true, 'male'],
+  // Added on request (outside Egypt): bookable + fees are assumptions until confirmed with the physician
+  ['Bahaa El Tormal', 'بهاء الطرمال', 'pediatrics', 'libya', true, 'male'],
 ];
 
 export const areaCoords: Record<AreaId, [number, number]> = {
@@ -69,18 +72,19 @@ export const areaCoords: Record<AreaId, [number, number]> = {
   desouk: [31.1325, 30.6478], baltim: [31.5546, 31.092], tanta: [30.7865, 31.0004], mahalla: [30.9706, 31.1669], qutur: [30.972, 30.955],
   kafr_elzayat: [30.8248, 30.815], menoufia: [30.5586, 31.01], sharkia: [30.5877, 31.502], damietta: [31.4165, 31.8133],
   canal: [30.5965, 32.2715], beni_suef: [29.0661, 31.0994], assiut: [27.1801, 31.1837], sohag: [26.5591, 31.6957], qena: [26.1551, 32.716],
+  libya: [32.8872, 13.1913],
 };
 const areaAr: Record<AreaId, string> = {
   nasr_city: 'مدينة نصر', mataria: 'المطرية', alexandria: 'الإسكندرية', damanhour: 'دمنهور', kom_hamada: 'كوم حمادة', itay_elbaroud: 'إيتاي البارود',
   beheira: 'البحيرة', kafr_elsheikh: 'كفر الشيخ', desouk: 'دسوق', baltim: 'بلطيم', tanta: 'طنطا', mahalla: 'المحلة الكبرى', qutur: 'قطور',
   kafr_elzayat: 'كفر الزيات', menoufia: 'المنوفية', sharkia: 'الشرقية', damietta: 'دمياط', canal: 'مدن القناة', beni_suef: 'بني سويف',
-  assiut: 'أسيوط', sohag: 'سوهاج', qena: 'قنا',
+  assiut: 'أسيوط', sohag: 'سوهاج', qena: 'قنا', libya: 'ليبيا',
 };
 const areaEn: Record<AreaId, string> = {
   nasr_city: 'Nasr City', mataria: 'El Mataria', alexandria: 'Alexandria', damanhour: 'Damanhour', kom_hamada: 'Kom Hamada', itay_elbaroud: 'Itay El Baroud',
   beheira: 'Beheira', kafr_elsheikh: 'Kafr El Sheikh', desouk: 'Desouk', baltim: 'Baltim', tanta: 'Tanta', mahalla: 'El Mahalla El Kubra', qutur: 'Qutur',
   kafr_elzayat: 'Kafr El Zayat', menoufia: 'Menoufia', sharkia: 'Sharkia', damietta: 'Damietta', canal: 'Canal cities', beni_suef: 'Beni Suef',
-  assiut: 'Assiut', sohag: 'Sohag', qena: 'Qena',
+  assiut: 'Assiut', sohag: 'Sohag', qena: 'Qena', libya: 'Libya',
 };
 const spAr: Record<SpecialtyId, string> = { general: 'ممارس عام', internal: 'باطنة', pediatrics: 'أطفال', dermatology: 'جلدية', gynecology: 'نساء وتوليد', cardiology: 'قلب', chest: 'صدر', gastro: 'جهاز هضمي وكبد', endocrinology: 'غدد صماء وسكر', surgery: 'جراحة' };
 const spEn: Record<SpecialtyId, string> = { general: 'General practice', internal: 'Internal medicine', pediatrics: 'Pediatrics', dermatology: 'Dermatology', gynecology: 'Obstetrics & gynecology', cardiology: 'Cardiology', chest: 'Chest diseases', gastro: 'Gastroenterology & hepatology', endocrinology: 'Endocrinology & diabetes', surgery: 'Surgery' };
@@ -89,13 +93,13 @@ const spEn: Record<SpecialtyId, string> = { general: 'General practice', interna
 const demoFee: Record<SpecialtyId, number> = { general: 200, internal: 300, pediatrics: 300, dermatology: 350, gynecology: 400, cardiology: 450, chest: 350, gastro: 400, endocrinology: 400, surgery: 400 };
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
 
-export const doctors: Doctor[] = rows.map(([en, ar, specialty, area, onboarded], i) => {
+export const doctors: Doctor[] = rows.map(([en, ar, specialty, area, onboarded, gender], i) => {
   const [lat, lng] = areaCoords[area];
   const fee = demoFee[specialty];
   return {
     id: `d${i + 1}`, slug: slug(en),
     name: { ar: `د. ${ar}`, en: `Dr. ${en}` },
-    specialty, onlineNow: onboarded && i % 3 === 0, rating: 0, reviewsCount: 0,
+    specialty, gender, onlineNow: onboarded && i % 3 === 0, rating: 0, reviewsCount: 0,
     verified: false, photoUrl: '',
     fees: { virtual: fee, physical: fee + 50 },
     languages: ['ar'],

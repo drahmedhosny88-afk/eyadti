@@ -91,7 +91,7 @@ export function InviteScreen() {
             <p className="mt-2 text-white/80">{t('welcome.inviteBody')}</p>
             <div className="glass mt-6 rounded-3xl p-5">
               <div className="flex items-center gap-4">
-                <Avatar name={f.loc(q.data.name)} size={64} online={q.data.onlineNow} />
+                <Avatar gender={q.data.gender} name={f.loc(q.data.name)} size={64} online={q.data.onlineNow} />
                 <div><p className="text-h2">{f.loc(q.data.name)}</p><p className="text-sm text-white/75">{t(`specialty.${q.data.specialty}`)}{q.data.clinic ? ` · ${t(`area.${q.data.clinic.area}`)}` : ''}</p>
                   <div className="mt-1.5 flex gap-1.5">{q.data.verified && <Badge tone="dark" icon={ShieldCheck}>{t('badges.verified')}</Badge>}{q.data.usesEyadtiErp && <Badge tone="dark" icon={Zap}>{t('badges.eyadti')}</Badge>}</div></div>
               </div>

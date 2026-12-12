@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { MapPin, ShieldCheck, Stethoscope, Video, Zap } from 'lucide-react';
 import type { Doctor, DoctorFilters } from '@eyadti/types';
-import { areaIds, specialtyIds } from '@eyadti/mocks';
+import { areaIds, isAbroad, specialtyIds } from '@eyadti/mocks';
 import { money } from '@eyadti/core';
 import type { Locale } from '@eyadti/i18n';
 import { getT, lp } from '@/lib/i18n-server';
@@ -13,7 +13,7 @@ export function DirectoryFilters({ lang, f, action }: { lang: Locale; f: DoctorF
   return (
     <form action={action} className="grid gap-3 rounded-card border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-1" aria-label={t('common.filters')}>
       <label className="text-sm font-semibold">{t('search.specialty')}<select name="specialty" defaultValue={f.specialty ?? ''} className={sel + ' mt-1'}><option value="">{t('search.any')}</option>{specialtyIds.map((s) => <option key={s} value={s}>{t(`specialty.${s}`)}</option>)}</select></label>
-      <label className="text-sm font-semibold">{t('search.area')}<select name="area" defaultValue={f.area ?? ''} className={sel + ' mt-1'}><option value="">{t('search.any')}</option>{areaIds.map((a) => <option key={a} value={a}>{t(`area.${a}`)}</option>)}</select></label>
+      <label className="text-sm font-semibold">{t('search.area')}<select name="area" defaultValue={f.area ?? ''} className={sel + ' mt-1'}><option value="">{t('search.any')}</option>{([['insideEgypt', false], ['outsideEgypt', true]] as const).map(([g, ab]) => <optgroup key={g} label={t(`finder.${g}`)}>{areaIds.filter((a) => isAbroad(a) === ab).map((a) => <option key={a} value={a}>{t(`area.${a}`)}</option>)}</optgroup>)}</select></label>
       <label className="text-sm font-semibold">{t('finder.s3')}<input type="search" name="q" defaultValue={f.q ?? ''} placeholder={t('finder.nameSearch')} className={sel + ' mt-1'} /></label>
       <label className="text-sm font-semibold">{t('search.visitType')}<select name="type" defaultValue={f.visitType ?? ''} className={sel + ' mt-1'}><option value="">{t('search.any')}</option><option value="virtual">{t('visitType.virtual')}</option><option value="physical">{t('visitType.physical')}</option></select></label>
       <label className="text-sm font-semibold">{t('search.price')}<select name="price" defaultValue={f.priceMax ?? ''} className={sel + ' mt-1'}><option value="">{t('search.any')}</option>{[300, 500, 700, 900].map((p) => <option key={p} value={p}>{t('search.priceUpTo', { p: money(p, { locale: lang, digits: 'western' }) })}</option>)}</select></label>
@@ -31,7 +31,7 @@ export function DirectoryCard({ d, lang }: { d: Doctor; lang: Locale }) {
   const t = getT(lang); const c = { locale: lang, digits: 'western' as const };
   return (
     <article className="flex gap-4 rounded-card border border-border bg-surface p-5 shadow-card">
-      <Avatar name={d.name[lang]} size={72} online={d.onlineNow} />
+      <Avatar gender={d.gender} name={d.name[lang]} size={72} online={d.onlineNow} />
       <div className="min-w-0 flex-1">
         <h3 className="text-h2"><Link href={lp(lang, `/doctors/${d.slug}`)} className="hover:text-primary-700">{d.name[lang]}</Link></h3>
         <p className="text-sm text-ink-500">{d.title ? `${d.title[lang]} · ` : ''}{t(`specialty.${d.specialty}`)}</p>

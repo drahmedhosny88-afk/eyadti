@@ -128,7 +128,8 @@
     "beni_suef": "بني سويف",
     "assiut": "أسيوط",
     "sohag": "سوهاج",
-    "qena": "قنا"
+    "qena": "قنا",
+    "libya": "ليبيا"
   },
   "relation": {
     "self": "أنا",
@@ -928,6 +929,8 @@
     "change": "تغيير",
     "bookable": "{{n}} متاح للحجز",
     "count": "{{n}} طبيب",
-    "countOne": "طبيب واحد"
+    "countOne": "طبيب واحد",
+    "insideEgypt": "داخل مصر",
+    "outsideEgypt": "خارج مصر"
   }
 }

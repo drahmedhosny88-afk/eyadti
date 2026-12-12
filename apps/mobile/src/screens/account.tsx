@@ -34,7 +34,7 @@ export function AccountScreen() {
   return (
     <RequireAuth>
       <Screen title={t('account.title')}>
-        {me.data ? <Card className="flex-row items-center gap-3"><Avatar name={me.data.name} size={56} /><View><T w="extrabold" className="text-h2">{me.data.name}</T><T className="text-sm text-ink-500" style={{ writingDirection: 'ltr' }}>{me.data.phone}</T></View></Card> : null}
+        {me.data ? <Card className="flex-row items-center gap-3"><Avatar gender={me.data.gender} name={me.data.name} size={56} /><View><T w="extrabold" className="text-h2">{me.data.name}</T><T className="text-sm text-ink-500" style={{ writingDirection: 'ltr' }}>{me.data.phone}</T></View></Card> : null}
         <Group>
           <Row icon={User} label={t('account.personal')} onPress={go('/account/personal')} /><Sep />
           <Row icon={ClipboardList} label={t('account.medical')} onPress={go('/account/medical')} /><Sep />

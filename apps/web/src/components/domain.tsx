@@ -111,7 +111,7 @@ export function DoctorCard({ d, href, compact }: { d: Doctor; href: string; comp
   if (compact) return (
     <Link href={href} className="block w-[220px] flex-none rounded-card border border-border bg-surface p-4 shadow-card transition hover:border-primary-300">
       <div className="flex items-center gap-3">
-        <Avatar name={f.loc(d.name)} size={48} online={d.onlineNow} label={t('a11y.avatar', { name: f.loc(d.name) })} />
+        <Avatar gender={d.gender} name={f.loc(d.name)} size={48} online={d.onlineNow} label={t('a11y.avatar', { name: f.loc(d.name) })} />
         <div className="min-w-0"><p className="truncate font-bold">{f.loc(d.name)}</p><p className="truncate text-xs text-ink-500">{t(`specialty.${d.specialty}`)}</p></div>
       </div>
       <div className="mt-3 flex items-center justify-between">
@@ -123,7 +123,7 @@ export function DoctorCard({ d, href, compact }: { d: Doctor; href: string; comp
   return (
     <Link href={href} className="group block rounded-card border border-border bg-surface p-4 shadow-card transition hover:border-primary-300 focus-visible:ring-4 focus-visible:ring-primary-600/20">
       <div className="flex gap-3.5">
-        <Avatar name={f.loc(d.name)} size={64} online={d.onlineNow} label={t('a11y.avatar', { name: f.loc(d.name) })} />
+        <Avatar gender={d.gender} name={f.loc(d.name)} size={64} online={d.onlineNow} label={t('a11y.avatar', { name: f.loc(d.name) })} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
             <h3 className="text-body font-extrabold">{f.loc(d.name)}</h3>
@@ -266,7 +266,7 @@ export function AppointmentCard({ a, actions }: { a: Appointment; actions?: Reac
   return (
     <article className="rounded-card border border-border bg-surface p-4 shadow-card">
       <div className="flex items-start gap-3">
-        <Avatar name={f.loc(d.name)} size={52} />
+        <Avatar gender={d.gender} name={f.loc(d.name)} size={52} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-extrabold">{f.loc(d.name)}</h3>

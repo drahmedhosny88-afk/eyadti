@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Bell, CalendarClock, Check, ClipboardList, Globe, HeartPulse, Languages, MapPin, Navigation, Search, ShieldCheck, SlidersHorizontal, Star, Stethoscope, Video, X, Zap } from 'lucide-react-native';
 import type { AreaId, Doctor, DoctorFilters, SpecialtyId, VisitType } from '@eyadti/types';
-import { api, areaIds, doctorById, specialtyIds } from '@eyadti/mocks';
+import { api, areaIds, doctorById, isAbroad, specialtyIds } from '@eyadti/mocks';
 import { canJoin, durations, redFlags, severities, symptoms, track, triageResult, useApp, type RedFlag, type TriageAnswers } from '@eyadti/core';
 import { Avatar, Badge, Banner, BottomSheet, Button, Card, Chip, DirIcon, EmptyState, Gradient, H1, H2, IconTile, RatingStars, Section, Select, Skeleton, StepProgress, T, colors } from '@eyadti/ui-mobile';
 import { DoctorCard, EmergencyBanner, LanguageToggle, ListSkeleton, PolicyBlock, ProfileSwitcher, QueryView, Screen, SlotPicker, TopBar, openMaps, specialtyMeta } from '@/components/domain';
@@ -62,7 +62,7 @@ export function HomeScreen() {
           <Section title={t('home.upcoming')} action={<SeeAll to="/appointments" />}>
             <Card className="border-primary-100 bg-primary-50">
               <Pressable onPress={() => router.push(`/appointment/${upcoming.id}`)} className="flex-row items-center gap-3">
-                <Avatar name={f.loc(d.name)} size={52} />
+                <Avatar gender={d.gender} name={f.loc(d.name)} size={52} />
                 <View className="flex-1"><T w="extrabold">{f.loc(d.name)}</T><T className="text-sm text-ink-500">{t(`visitType.${upcoming.type}`)} · {f.dateTime(upcoming.start)}</T></View>
               </Pressable>
               <View className="mt-3 flex-row items-center justify-between gap-3">
@@ -86,7 +86,7 @@ export function HomeScreen() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
             {myDoctors.map((d) => (
               <Pressable key={d.id} onPress={() => router.push(`/book/${d.id}/type`)} accessibilityRole="button" accessibilityLabel={`${t('home.rebook')} ${f.loc(d.name)}`} className="w-[108px] items-center gap-1.5 rounded-card border border-border bg-surface p-3">
-                <Avatar name={f.loc(d.name)} size={52} online={d.onlineNow} /><T w="bold" numberOfLines={1} className="text-xs">{f.loc(d.name)}</T><T w="semibold" className="text-[11px] text-primary-700">{t('home.rebook')}</T>
+                <Avatar gender={d.gender} name={f.loc(d.name)} size={52} online={d.onlineNow} /><T w="bold" numberOfLines={1} className="text-xs">{f.loc(d.name)}</T><T w="semibold" className="text-[11px] text-primary-700">{t('home.rebook')}</T>
               </Pressable>
             ))}
           </ScrollView>
@@ -242,8 +242,11 @@ export function SearchScreen() {
           </View> : null}
           {step === 1 ? <View className="gap-2"><H2>{t('finder.q2')}</H2>
             <Option onPress={() => setSt({ ...st, area: 'all' })} icon={<Globe size={20} color={colors.primary[600]} />} label={t('finder.allAreas')} end={<T className="text-sm text-ink-500">{t(inSpec.length === 1 ? 'finder.countOne' : 'finder.count', { n: fm.num(inSpec.length) })}</T>} />
-            {areaList.map(({ a, n, b }) => <Option key={a} onPress={() => setSt({ ...st, area: a })} icon={<MapPin size={20} color={colors.primary[600]} />} label={t(`area.${a}`)}
-              end={<View className="items-end"><T className="text-sm text-ink-500">{t(n === 1 ? 'finder.countOne' : 'finder.count', { n: fm.num(n) })}</T>{b ? <T className="text-xs text-success-700">{t('finder.bookable', { n: fm.num(b) })}</T> : null}</View>} />)}
+            {([['insideEgypt', areaList.filter((x) => !isAbroad(x.a))], ['outsideEgypt', areaList.filter((x) => isAbroad(x.a))]] as const).map(([g, items]) => items.length ? (
+              <View key={g} className="mt-2 gap-2"><T w="bold" className="text-sm text-ink-500">{t(`finder.${g}`)}</T>
+                {items.map(({ a, n, b }) => <Option key={a} onPress={() => setSt({ ...st, area: a })} icon={<MapPin size={20} color={colors.primary[600]} />} label={t(`area.${a}`)}
+                  end={<View className="items-end"><T className="text-sm text-ink-500">{t(n === 1 ? 'finder.countOne' : 'finder.count', { n: fm.num(n) })}</T>{b ? <T className="text-xs text-success-700">{t('finder.bookable', { n: fm.num(b) })}</T> : null}</View>} />)}
+              </View>) : null)}
           </View> : null}
           {step === 2 ? <View className="gap-3"><H2>{t('finder.q3')}</H2>
             <View className="min-h-[52px] flex-row items-center rounded-2xl border border-border bg-surface px-4">
@@ -254,7 +257,7 @@ export function SearchScreen() {
             </View>
             {list.length === 0 ? <EmptyState icon={Search} title={t('search.emptyTitle')} body={t('finder.none')} /> : list.map((d) => (
               <Card key={d.id} className="flex-row items-center gap-3 p-4">
-                <Avatar name={fm.loc(d.name)} size={52} online={d.onlineNow} />
+                <Avatar gender={d.gender} name={fm.loc(d.name)} size={52} online={d.onlineNow} />
                 <View className="flex-1 gap-0.5">
                   <T w="extrabold">{fm.loc(d.name)}</T>
                   <T className="text-sm text-ink-500">{t(`specialty.${d.specialty}`)}{d.clinic ? ` · ${t(`area.${d.clinic.area}`)}` : ''}</T>
@@ -266,7 +269,7 @@ export function SearchScreen() {
             ))}
           </View> : null}
           {step === 3 && doctor ? <View className="gap-4"><H2>{t('finder.q4')}</H2>
-            <Card className="flex-row items-center gap-3 p-4"><Avatar name={fm.loc(doctor.name)} size={48} online={doctor.onlineNow} />
+            <Card className="flex-row items-center gap-3 p-4"><Avatar gender={doctor.gender} name={fm.loc(doctor.name)} size={48} online={doctor.onlineNow} />
               <View className="flex-1"><T w="extrabold">{fm.loc(doctor.name)}</T><T className="text-sm text-ink-500">{t(`specialty.${doctor.specialty}`)}{doctor.clinic ? ` · ${t(`area.${doctor.clinic.area}`)}` : ''}</T></View></Card>
             <View className="flex-row gap-2">{(['virtual', 'physical'] as const).filter((ty) => doctor.fees[ty] != null).map((ty) => (
               <Pressable key={ty} onPress={() => { setType(ty); setSlot(undefined); }} accessibilityRole="radio" accessibilityState={{ checked: type === ty }} className={`min-h-[52px] flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border ${type === ty ? 'border-primary-600 bg-primary-50' : 'border-border bg-surface'}`}>
@@ -315,7 +318,7 @@ function DoctorProfileView({ d }: { d: Doctor }) {
       <Card className="overflow-hidden p-0">
         <Gradient kind="hero" style={{ height: 80 }} />
         <View className="-mt-10 px-5 pb-5">
-          <View className="self-start rounded-full border-4 border-surface"><Avatar name={f.loc(d.name)} size={84} online={d.onlineNow} /></View>
+          <View className="self-start rounded-full border-4 border-surface"><Avatar gender={d.gender} name={f.loc(d.name)} size={84} online={d.onlineNow} /></View>
           <H1 className="mt-3">{f.loc(d.name)}</H1>
           <T className="text-ink-500">{[d.title && f.loc(d.title), t(`specialty.${d.specialty}`), d.clinic && t(`area.${d.clinic.area}`), d.yearsExperience != null && t('doctor.years', { n: f.num(d.yearsExperience) })].filter(Boolean).join(' · ')}</T>
           <View className="mt-3 flex-row flex-wrap gap-1.5">

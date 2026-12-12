@@ -8,6 +8,7 @@ import {
   type PressableProps, type StyleProp, type TextInputProps, type TextProps, type ViewStyle,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { AlertCircle, AlertTriangle, Check, CheckCircle2, ChevronDown, Info, Star, X, type LucideIcon } from 'lucide-react-native';
 import { gradientStops, tiles, colors } from '@eyadti/tokens';
 
@@ -180,13 +181,20 @@ export function Badge({ label, tone = 'neutral', icon: I, dot }: { label: string
 
 /* ───────── Avatar / IconTile ───────── */
 const tileList = Object.values(tiles);
-export function Avatar({ name, size = 48, online }: { name: string; size?: number; online?: boolean }) {
-  const clean = name.replace(/^(Dr\.|د\.)\s*/, ''); const initials = clean.split(/\s+/).slice(0, 2).map((w) => w[0]).join('');
+/** Person silhouette (no initials): woman / man / neutral */
+export function Avatar({ name, size = 48, online, gender }: { name: string; size?: number; online?: boolean; gender?: 'male' | 'female' }) {
+  const clean = name.replace(/^(Dr\.|د\.)\s*/, '');
   const g = tileList[[...clean].reduce((a, c) => a + c.charCodeAt(0), 0) % tileList.length]!;
+  const f = gender === 'female';
   return (
     <View accessibilityRole="image" accessibilityLabel={name} style={{ width: size, height: size }}>
-      <LinearGradient colors={g} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center' }}>
-        <T w="bold" style={{ color: '#fff', fontSize: size * 0.36 }}>{initials}</T>
+      <LinearGradient colors={g} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden' }}>
+        <Svg viewBox="0 0 64 64" width={size} height={size}>
+          {f ? <Path d="M17 30c0-11 6.5-18 15-18s15 7 15 18v13c-4 2-9 2-12 0H29c-3 2-8 2-12 0z" fill="rgba(255,255,255,0.55)" /> : null}
+          <Circle cx="32" cy="27" r={f ? 10 : 11} fill="#fff" />
+          {gender === 'male' ? <Path d="M21 25c0-8 5-13 11-13s11 5 11 13c-2-4-6-6-11-6s-9 2-11 6z" fill="rgba(255,255,255,0.55)" /> : null}
+          <Path d={f ? 'M14 64c0-12 8-20 18-20s18 8 18 20z' : 'M11 64c0-12 9-21 21-21s21 9 21 21z'} fill="#fff" />
+        </Svg>
       </LinearGradient>
       {online ? <View className="absolute bottom-0 end-0 h-3.5 w-3.5 rounded-full border-2 border-surface bg-success" /> : null}
     </View>

@@ -116,7 +116,7 @@ function SummaryStep({ d }: { d: Doctor }) {
     <View className="gap-4">
       <Card className="gap-3">
         <View className="flex-row items-center justify-between gap-3"><T className="text-sm text-ink-500">{t('booking.patient')}</T><ProfileSwitcher /></View>
-        <Row label={t('booking.doctor')} value={<View className="flex-row items-center gap-2"><Avatar name={f.loc(d.name)} size={28} /><T w="semibold" className="text-sm">{f.loc(d.name)}</T></View>} />
+        <Row label={t('booking.doctor')} value={<View className="flex-row items-center gap-2"><Avatar gender={d.gender} name={f.loc(d.name)} size={28} /><T w="semibold" className="text-sm">{f.loc(d.name)}</T></View>} />
         <Row label={t('booking.type')} value={t(`visitType.${type}`)} />
         <Row label={t('booking.when')} value={f.dateTime(b.slotStart)} />
         {type === 'physical' && d.clinic ? <Row label={t('confirm.address')} value={f.loc(d.clinic.address)} /> : null}
@@ -295,7 +295,7 @@ export function ConfirmationScreen() {
         <T className="text-center text-sm text-ink-500">{t('confirm.body', { ref: f.num(a.id.slice(-6).toUpperCase()) })}</T>
       </View>
       <Card className="gap-3">
-        <View className="flex-row items-center gap-3"><Avatar name={f.loc(d.name)} size={52} /><View><T w="extrabold">{f.loc(d.name)}</T><T className="text-sm text-ink-500">{t(`specialty.${d.specialty}`)}</T></View></View>
+        <View className="flex-row items-center gap-3"><Avatar gender={d.gender} name={f.loc(d.name)} size={52} /><View><T w="extrabold">{f.loc(d.name)}</T><T className="text-sm text-ink-500">{t(`specialty.${d.specialty}`)}</T></View></View>
         <Row label={t('booking.type')} value={t(`visitType.${a.type}`)} />
         <Row label={t('booking.when')} value={f.dateTime(a.start)} />
         {member ? <Row label={t('booking.patient')} value={member} /> : null}

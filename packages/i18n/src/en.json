@@ -128,7 +128,8 @@
     "beni_suef": "Beni Suef",
     "assiut": "Assiut",
     "sohag": "Sohag",
-    "qena": "Qena"
+    "qena": "Qena",
+    "libya": "Libya"
   },
   "relation": {
     "self": "Me",
@@ -928,6 +929,8 @@
     "change": "Change",
     "bookable": "{{n}} bookable now",
     "count": "{{n}} doctors",
-    "countOne": "1 doctor"
+    "countOne": "1 doctor",
+    "insideEgypt": "Inside Egypt",
+    "outsideEgypt": "Outside Egypt"
   }
 }
