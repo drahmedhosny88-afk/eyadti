@@ -70,3 +70,18 @@ Everything behind `packages/mocks/src/api.ts` (one service layer, shared by web 
 - Partner pharmacy and lab names for Fulfilment (shown as "Pharmacy A (mock)")
 - Legal texts — privacy, terms, tele-consultation consent and refund policy pages are placeholders marked **LEGAL REVIEW REQUIRED**
 - Real store links, support WhatsApp number, production domain
+
+## Physician roster
+
+`packages/mocks/src/doctors.ts` holds the 51 physicians from the *Telemedicine leads* sheet — name, specialty, territory and
+onboarding status only. Fees and time slots are placeholders. Ratings, reviews, syndicate numbers, years of experience and
+titles are deliberately left empty for real physicians. Doctors not yet onboarded show "Joining soon" and can't be booked.
+The sample patient's history belongs to a hidden demo account (`d0`).
+
+## Hosted preview (Claude artifact)
+
+```bash
+pnpm export:mobile-web
+python3 scripts/package-artifact.py <export-dir> <out-dir>
+```
+Then publish `<out-dir>` as a multi-file artifact.
