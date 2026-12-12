@@ -936,6 +936,29 @@
   "country": {
     "label": "Country",
     "eg": "Egypt",
-    "ly": "Libya"
+    "ly": "Libya",
+    "sa": "Saudi Arabia",
+    "ae": "UAE",
+    "kw": "Kuwait",
+    "qa": "Qatar",
+    "bh": "Bahrain",
+    "om": "Oman",
+    "jo": "Jordan",
+    "lb": "Lebanon",
+    "sy": "Syria",
+    "iq": "Iraq",
+    "ps": "Palestine",
+    "ye": "Yemen",
+    "sd": "Sudan",
+    "tn": "Tunisia",
+    "dz": "Algeria",
+    "ma": "Morocco",
+    "mr": "Mauritania",
+    "so": "Somalia",
+    "dj": "Djibouti",
+    "km": "Comoros",
+    "comingSoonTitle": "Doctors in {{country}} coming soon",
+    "comingSoonBody": "No physicians are listed in this country yet. Pick another country above, or book an online consultation with a doctor in Egypt.",
+    "switchEgypt": "Show doctors in Egypt"
   }
 }

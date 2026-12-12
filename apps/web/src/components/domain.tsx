@@ -10,8 +10,8 @@ import {
 } from 'lucide-react';
 import { addDays, startOfDay } from 'date-fns';
 import type { Appointment, Doctor, PaymentMethod, Slot, SpecialtyId, VisitType } from '@eyadti/types';
-import { api, countryIds, doctorById } from '@eyadti/mocks';
-import { canJoin, policyConfig, useApp } from '@eyadti/core';
+import { api, doctorById } from '@eyadti/mocks';
+import { canJoin, countryIds, policyConfig, useApp } from '@eyadti/core';
 import { cn } from '@/lib/cn';
 import { useFmt, useHref, useNow } from '@/lib/hooks';
 import { useLang, useT } from '@/lib/providers';
@@ -139,7 +139,7 @@ export function DoctorCard({ d, href, compact }: { d: Doctor; href: string; comp
       </div>
       <div className="mt-3 flex items-center justify-between">
         {d.reviewsCount > 0 ? <RatingStars value={d.rating} label={t('a11y.rating', { r: d.rating })} size={14} /> : <span />}
-        <span className="text-sm font-bold text-primary-700 dark:text-primary-300">{f.money(minFee)}</span>
+        <span className="text-sm font-bold text-primary-700 dark:text-primary-300">{f.money(minFee, d?.currency)}</span>
       </div>
     </Link>
   );
@@ -169,8 +169,8 @@ export function DoctorCard({ d, href, compact }: { d: Doctor; href: string; comp
         <div className="flex items-center gap-1.5 text-ink-500"><Clock className="h-4 w-4 text-primary-600" aria-hidden />
           <span>{t('search.next')}: <b className="font-semibold text-ink-900">{d.nextAvailable ? f.dateTime(d.nextAvailable) : '—'}</b></span></div>
         <div className="flex items-center gap-2">
-          {d.fees.virtual != null && <span className="inline-flex items-center gap-1 text-ink-500"><Video className="h-4 w-4" aria-hidden /><b className="text-ink-900">{f.money(d.fees.virtual)}</b></span>}
-          {d.fees.physical != null && <span className="hidden items-center gap-1 text-ink-500 sm:inline-flex"><Stethoscope className="h-4 w-4" aria-hidden /><b className="text-ink-900">{f.money(d.fees.physical)}</b></span>}
+          {d.fees.virtual != null && <span className="inline-flex items-center gap-1 text-ink-500"><Video className="h-4 w-4" aria-hidden /><b className="text-ink-900">{f.money(d.fees.virtual, d?.currency)}</b></span>}
+          {d.fees.physical != null && <span className="hidden items-center gap-1 text-ink-500 sm:inline-flex"><Stethoscope className="h-4 w-4" aria-hidden /><b className="text-ink-900">{f.money(d.fees.physical, d?.currency)}</b></span>}
         </div>
       </div>}
     </Link>

@@ -95,13 +95,15 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-
 
 export const doctors: Doctor[] = rows.map(([en, ar, specialty, area, onboarded, gender], i) => {
   const [lat, lng] = areaCoords[area];
-  const fee = demoFee[specialty];
+  const abroad = area === 'libya';
+  // DEMO fee placeholder: Libya in LYD until the physician confirms his fee
+  const fee = abroad ? 50 : demoFee[specialty];
   return {
     id: `d${i + 1}`, slug: slug(en),
     name: { ar: `د. ${ar}`, en: `Dr. ${en}` },
     specialty, gender, onlineNow: onboarded && i % 3 === 0, rating: 0, reviewsCount: 0,
     verified: false, photoUrl: '',
-    fees: { virtual: fee, physical: fee + 50 },
+    fees: { virtual: fee, physical: fee + (abroad ? 20 : 50) }, currency: abroad ? 'LYD' : 'EGP',
     languages: ['ar'],
     about: { ar: `${spAr[specialty]} — ${areaAr[area]}.`, en: `${spEn[specialty]} — ${areaEn[area]}.` },
     clinic: { name: { ar: `عيادة ${ar}`, en: `${en} Clinic` }, address: { ar: areaAr[area], en: areaEn[area] }, area, lat, lng },

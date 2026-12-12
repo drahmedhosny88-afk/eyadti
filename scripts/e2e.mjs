@@ -58,7 +58,7 @@ await flow('virtual-card-success', async (p) => {
 });
 await flow('4-payment-failed-retry', async (p) => {
   await toPayment(p); await p.getByLabel('Card number').fill('4000 0000 0000 0002'); await p.getByRole('button', { name: /^Pay/ }).click();
-  await p.waitForURL('**/failed**'); await p.getByText("Payment didn't go through").waitFor(); await p.getByText(/Your slot is held|Slot held/).waitFor();
+  await p.waitForURL('**/failed**'); await p.getByText("Payment didn't go through").first().waitFor(); await p.getByText(/Your slot is held|Slot held/).waitFor();
   await p.getByRole('button', { name: 'Use another method' }).click(); await p.waitForURL('**/payment');
 });
 await flow('5-fawry-pending-confirmed', async (p) => {

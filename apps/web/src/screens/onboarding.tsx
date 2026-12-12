@@ -9,7 +9,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarCheck, FolderHeart, Lock, MessageSquareText, Phone, Plus, ShieldCheck, Trash2, UserRound, Video, Zap } from 'lucide-react';
 import { ApiError, type FamilyMember } from '@eyadti/types';
 import { api } from '@eyadti/mocks';
-import { formatPhone, isValidMobile, phoneCountry, policyConfig, track, useApp } from '@eyadti/core';
+import { formatPhone, isValidMobile, countries, policyConfig, track, useApp } from '@eyadti/core';
 import { cn } from '@/lib/cn';
 import { useFmt, useHref } from '@/lib/hooks';
 import { useLang, useT } from '@/lib/providers';
@@ -116,7 +116,7 @@ export function PhoneScreen() {
       <TopBar back={href('/app/welcome')} end={<LanguageToggle />} transparent />
       <form onSubmit={handleSubmit((v) => m.mutate(v.phone))} className="mt-4 space-y-6" noValidate>
         <div><IconTile icon={Phone} tone="teal" size={52} /><h1 className="mt-4 text-h1">{t('auth.phoneTitle')}</h1><p className="mt-1 text-ink-500">{t('auth.phoneBody')}</p></div>
-        <PhoneInput key={country} code={phoneCountry[country].code} flag={phoneCountry[country].flag} placeholder={phoneCountry[country].example} label={t('auth.phoneLabel')} error={errors.phone?.message} {...register('phone')} autoFocus />
+        <PhoneInput key={country} code={countries[country].dial} flag={countries[country].flag} placeholder={countries[country].example} label={t('auth.phoneLabel')} error={errors.phone?.message} {...register('phone')} autoFocus />
         {m.isError && <Banner tone="danger" action={<Button size="sm" variant="ghost" type="submit">{t('common.retry')}</Button>}>{t('states.errorBody')}</Banner>}
         <Button block size="lg" type="submit" loading={m.isPending}>{t('auth.sendCode')}</Button>
         <p className="flex items-center justify-center gap-1.5 text-xs text-ink-500"><Lock className="h-3.5 w-3.5" aria-hidden />PDPL 151/2020</p>

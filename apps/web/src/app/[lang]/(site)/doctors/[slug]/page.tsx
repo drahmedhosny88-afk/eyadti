@@ -23,7 +23,7 @@ export default async function DoctorPage({ params }: { params: Promise<{ lang: s
     '@context': 'https://schema.org', '@type': 'Physician', name: d.name[lang], medicalSpecialty: t(`specialty.${d.specialty}`),
     ...(d.syndicateNo ? { identifier: d.syndicateNo } : {}),
     ...(d.reviewsCount > 0 ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: d.rating, reviewCount: d.reviewsCount } } : {}),
-    priceRange: `EGP ${Math.min(d.fees.virtual ?? 1e9, d.fees.physical ?? 1e9)}–${Math.max(d.fees.virtual ?? 0, d.fees.physical ?? 0)}`,
+    priceRange: `${d.currency ?? 'EGP'} ${Math.min(d.fees.virtual ?? 1e9, d.fees.physical ?? 1e9)}–${Math.max(d.fees.virtual ?? 0, d.fees.physical ?? 0)}`,
     ...(d.clinic ? { address: { '@type': 'PostalAddress', addressRegion: d.clinic.address[lang], addressLocality: t(`area.${d.clinic.area}`), addressCountry: 'EG' }, geo: { '@type': 'GeoCoordinates', latitude: d.clinic.lat, longitude: d.clinic.lng } } : {}),
     availableService: [d.fees.virtual != null && { '@type': 'MedicalProcedure', name: t('visitType.virtual') }, d.fees.physical != null && { '@type': 'MedicalProcedure', name: t('visitType.physical') }].filter(Boolean),
   };

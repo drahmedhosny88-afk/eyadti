@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 export default async function Specialty({ params }: { params: Promise<{ lang: string; slug: string }> }) {
   const p = await params; const lang = asLocale(p.lang); const t = getT(lang);
   if (!(specialtyIds as readonly string[]).includes(p.slug)) notFound();
-  const s = p.slug as SpecialtyId; const res = await api.listDoctors({ specialty: s });
+  const s = p.slug as SpecialtyId; const res = await api.listDoctors({ specialty: s, country: 'eg' });
   return (
     <>
       <SiteHeader lang={lang} />

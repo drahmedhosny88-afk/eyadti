@@ -9,8 +9,8 @@ import {
   Scissors, ShieldCheck, Sparkles, Stethoscope, Wind, Upload, Users, Video, Zap, type LucideIcon,
 } from 'lucide-react-native';
 import type { Appointment, Doctor, SpecialtyId, VisitType } from '@eyadti/types';
-import { api, countryIds, doctorById } from '@eyadti/mocks';
-import { useApp } from '@eyadti/core';
+import { api, doctorById } from '@eyadti/mocks';
+import { countryIds, useApp } from '@eyadti/core';
 import { Avatar, Badge, BottomSheet, Button, Card, DirIcon, EmptyState, ErrorState, H1, RatingStars, Skeleton, T, colors, useUi, type TileTone } from '@eyadti/ui-mobile';
 import { useFmt, useNow, useT } from '@/lib/app';
 
@@ -49,14 +49,26 @@ export function Screen({ title, back, end, children, footer, scroll = true, padd
 }
 
 /* ───────── LanguageToggle ───────── */
-/** Country selector (next to the language switch): filters doctors + sets the phone dialling code */
+/** Country selector (next to the language switch): filters doctors + sets the phone dialling code + currency */
 export function CountrySelect({ light }: { light?: boolean }) {
-  const country = useApp((s) => s.country); const t = useT();
-  const next = countryIds[(countryIds.indexOf(country) + 1) % countryIds.length]!;
+  const country = useApp((s) => s.country); const t = useT(); const [open, setOpen] = useState(false);
+  const c = light ? '#fff' : colors.ink[700];
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${t('country.label')}: ${t(`country.${country}`)}`} onPress={() => useApp.getState().setCountry(next)} className="min-h-[44px] flex-row items-center gap-1 rounded-full px-2">
-      <MapPin size={16} color={light ? '#fff' : colors.ink[700]} /><T w="semibold" className={`text-sm ${light ? 'text-white' : 'text-ink-700'}`}>{t(`country.${country}`)}</T><ChevronDown size={14} color={light ? '#fff' : colors.ink[700]} />
-    </Pressable>
+    <>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${t('country.label')}: ${t(`country.${country}`)}`} onPress={() => setOpen(true)} className="min-h-[44px] flex-row items-center gap-1 rounded-full px-2">
+        <MapPin size={16} color={c} /><T w="semibold" className={`text-sm ${light ? 'text-white' : 'text-ink-700'}`}>{t(`country.${country}`)}</T><ChevronDown size={14} color={c} />
+      </Pressable>
+      <BottomSheet open={open} onClose={() => setOpen(false)} title={t('country.label')} closeLabel={t('a11y.close')}>
+        <ScrollView style={{ maxHeight: 420 }}>
+          {countryIds.map((id) => (
+            <Pressable key={id} accessibilityRole="radio" accessibilityState={{ checked: id === country }} onPress={() => { useApp.getState().setCountry(id); setOpen(false); }}
+              className={`min-h-[48px] flex-row items-center justify-between rounded-xl px-3 ${id === country ? 'bg-primary-50' : ''}`}>
+              <T w={id === country ? 'bold' : 'regular'}>{t(`country.${id}`)}</T>{id === country ? <Check size={18} color={colors.primary[600]} /> : null}
+            </Pressable>
+          ))}
+        </ScrollView>
+      </BottomSheet>
+    </>
   );
 }
 export function LanguageToggle({ light }: { light?: boolean }) {
@@ -105,7 +117,7 @@ export function DoctorCard({ d, compact }: { d: Doctor; compact?: boolean }) {
   if (compact) return (
     <Pressable onPress={open} accessibilityRole="button" accessibilityLabel={f.loc(d.name)} className="w-[210px] rounded-card border border-border bg-surface p-4">
       <View className="flex-row items-center gap-3"><Avatar gender={d.gender} name={f.loc(d.name)} size={46} online={d.onlineNow} /><View className="flex-1"><T w="bold" numberOfLines={1}>{f.loc(d.name)}</T><T className="text-xs text-ink-500" numberOfLines={1}>{t(`specialty.${d.specialty}`)}</T></View></View>
-      <View className="mt-3 flex-row items-center justify-between">{d.reviewsCount > 0 ? <RatingStars value={d.rating} size={14} label={t('a11y.rating', { r: d.rating })} /> : <View />}<T w="bold" className="text-sm text-primary-700">{f.money(minFee)}</T></View>
+      <View className="mt-3 flex-row items-center justify-between">{d.reviewsCount > 0 ? <RatingStars value={d.rating} size={14} label={t('a11y.rating', { r: d.rating })} /> : <View />}<T w="bold" className="text-sm text-primary-700">{f.money(minFee, d?.currency)}</T></View>
     </Pressable>
   );
   return (
@@ -127,7 +139,7 @@ export function DoctorCard({ d, compact }: { d: Doctor; compact?: boolean }) {
       </View>
       {d.acceptingBookings ? <View className="mt-3 flex-row items-center justify-between border-t border-border pt-3">
         <View className="flex-1 flex-row items-center gap-1.5"><Clock size={15} color={colors.primary[600]} /><T className="text-xs text-ink-500" numberOfLines={1}>{t('search.next')}: <T w="semibold" className="text-xs">{d.nextAvailable ? f.dateTime(d.nextAvailable) : '—'}</T></T></View>
-        {d.fees.virtual != null ? <View className="flex-row items-center gap-1"><Video size={15} color={colors.ink[500]} /><T w="bold" className="text-sm">{f.money(d.fees.virtual)}</T></View> : <T w="bold" className="text-sm">{f.money(minFee)}</T>}
+        {d.fees.virtual != null ? <View className="flex-row items-center gap-1"><Video size={15} color={colors.ink[500]} /><T w="bold" className="text-sm">{f.money(d.fees.virtual, d?.currency)}</T></View> : <T w="bold" className="text-sm">{f.money(minFee, d?.currency)}</T>}
       </View> : null}
     </Pressable>
   );

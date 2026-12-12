@@ -130,7 +130,7 @@ export function FollowUpScreen() {
                 </Card>
                 {fu ? (
                   <Card className="gap-3">
-                    <View><T w="extrabold">{t('followup.visit')}</T><T className="text-sm text-ink-500">{fu.visitPrice === 0 ? t('followup.visitOfferFree', { days: f.num(fu.visitWithinDays) }) : t('followup.visitOffer', { days: f.num(fu.visitWithinDays), price: f.money(fu.visitPrice) })}</T></View>
+                    <View><T w="extrabold">{t('followup.visit')}</T><T className="text-sm text-ink-500">{fu.visitPrice === 0 ? t('followup.visitOfferFree', { days: f.num(fu.visitWithinDays) }) : t('followup.visitOffer', { days: f.num(fu.visitWithinDays), price: f.money(fu.visitPrice, d?.currency) })}</T></View>
                     <Button title={t('followup.book')} onPress={() => { track('followup_booked', { doctorId: d.id }); router.push({ pathname: '/book/[doctorId]/[step]', params: { doctorId: d.id, step: 'type' } }); }} />
                   </Card>
                 ) : null}

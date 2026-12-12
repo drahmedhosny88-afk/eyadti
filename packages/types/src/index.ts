@@ -18,7 +18,12 @@ export type AreaId =
   | 'libya';
 
 /** Patient's country (selector next to the language switch) */
-export type CountryId = 'eg' | 'ly';
+export type CountryId =
+  | 'eg' | 'ly' | 'sa' | 'ae' | 'kw' | 'qa' | 'bh' | 'om' | 'jo' | 'lb' | 'sy'
+  | 'iq' | 'ps' | 'ye' | 'sd' | 'tn' | 'dz' | 'ma' | 'mr' | 'so' | 'dj' | 'km';
+export type CurrencyCode =
+  | 'EGP' | 'LYD' | 'SAR' | 'AED' | 'KWD' | 'QAR' | 'BHD' | 'OMR' | 'JOD' | 'LBP' | 'SYP'
+  | 'IQD' | 'ILS' | 'YER' | 'SDG' | 'TND' | 'DZD' | 'MAD' | 'MRU' | 'SOS' | 'DJF' | 'KMF';
 
 export interface Localized { ar: string; en: string }
 
@@ -35,6 +40,8 @@ export interface Doctor {
   id: string; slug: string; name: Localized;
   /** Unknown facts stay undefined — never invent credentials for real physicians */
   title?: Localized; syndicateNo?: string; gender?: 'male' | 'female'; yearsExperience?: number;
+  /** currency the doctor charges in (default EGP) */
+  currency?: CurrencyCode;
   specialty: SpecialtyId; verified: boolean; photoUrl: string;
   /** reviewsCount 0 = new on Eyadti (no rating shown) */
   fees: { virtual?: number; physical?: number }; rating: number; reviewsCount: number;

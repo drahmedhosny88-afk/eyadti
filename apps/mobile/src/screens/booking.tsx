@@ -70,7 +70,7 @@ function TypeStep({ d }: { d: Doctor }) {
             <View className={`h-12 w-12 items-center justify-center rounded-xl ${sel ? 'bg-primary-600' : 'bg-bg-alt'}`}><I size={24} color={sel ? '#fff' : colors.primary[600]} /></View>
             <T w="extrabold" className="mt-3 text-h2">{t(`visitType.${type}`)}</T>
             <T className="text-sm text-ink-500">{fee == null ? t('booking.notOffered') : type === 'virtual' ? t('booking.virtualDesc') : t('booking.physicalDesc', { area: d.clinic ? t(`area.${d.clinic.area}`) : '' })}</T>
-            {fee != null ? <View className="mt-3 flex-row items-center justify-between"><T w="extrabold" className="text-h2 text-primary-700">{f.money(fee)}</T><View className="flex-row items-center gap-1"><Clock size={15} color={colors.ink[500]} /><T className="text-sm text-ink-500">{t('doctor.duration', { n: f.num(30) })}</T></View></View> : null}
+            {fee != null ? <View className="mt-3 flex-row items-center justify-between"><T w="extrabold" className="text-h2 text-primary-700">{f.money(fee, d?.currency)}</T><View className="flex-row items-center gap-1"><Clock size={15} color={colors.ink[500]} /><T className="text-sm text-ink-500">{t('doctor.duration', { n: f.num(30) })}</T></View></View> : null}
           </Pressable>
         );
       })}
@@ -122,10 +122,10 @@ function SummaryStep({ d }: { d: Doctor }) {
         {type === 'physical' && d.clinic ? <Row label={t('confirm.address')} value={f.loc(d.clinic.address)} /> : null}
       </Card>
       <Card>
-        <PriceRow label={t('booking.consultation')} value={f.money(br.consultation)} />
-        <PriceRow label={t('booking.serviceFee')} value={br.serviceFee === 0 ? t('common.free') : f.money(br.serviceFee)} />
-        {br.discount > 0 ? <PriceRow label={t('booking.discount')} value={`−${f.money(br.discount)}`} success /> : null}
-        <PriceRow strong label={t('booking.total')} value={f.money(br.total)} />
+        <PriceRow label={t('booking.consultation')} value={f.money(br.consultation, d?.currency)} />
+        <PriceRow label={t('booking.serviceFee')} value={br.serviceFee === 0 ? t('common.free') : f.money(br.serviceFee, d?.currency)} />
+        {br.discount > 0 ? <PriceRow label={t('booking.discount')} value={`−${f.money(br.discount, d?.currency)}`} success /> : null}
+        <PriceRow strong label={t('booking.total')} value={f.money(br.total, d?.currency)} />
         <View className="mt-3 flex-row items-end gap-2">
           <View className="flex-1"><Input icon={Tag} label={t('booking.promo')} placeholder={t('booking.promoPh')} value={promo} onChangeText={(v) => { setPromo(v); setPromoErr(undefined); }} error={promoErr} hint={b.promo ? t('booking.promoApplied') : t('booking.promoHint')} autoCapitalize="characters" /></View>
         </View>
@@ -172,17 +172,17 @@ function PaymentStep({ d }: { d: Doctor }) {
     onError: (e) => { track('payment_failed', { method, code: e instanceof ApiError ? e.code : 'unknown' }); toResult('failed', { appt: b.appointmentId!, reason: e instanceof ApiError ? e.code : 'unknown' }); },
   });
   if (!b.appointmentId) return <Banner tone="warning" body={t('booking.noSlots')} />;
-  const methods: { id: PaymentMethod | 'saved'; title: string; sub: string }[] = [
+  const methods = ([
     { id: 'saved', title: '•••• 4242', sub: `${t('payment.saved')} · Visa` },
     { id: 'card', title: t('payment.card'), sub: t('payment.cardSub') },
     { id: 'wallet', title: t('payment.wallet'), sub: t('payment.walletSub') },
     { id: 'instapay', title: t('payment.instapay'), sub: t('payment.instapaySub') },
     { id: 'fawry', title: t('payment.fawry'), sub: t('payment.fawrySub') },
-  ];
+  ] as { id: PaymentMethod | 'saved'; title: string; sub: string }[]).filter((m) => (d.currency ?? 'EGP') === 'EGP' || m.id === 'saved' || m.id === 'card'); // wallets / InstaPay / Fawry are Egypt-only
   return (
     <View className="gap-4">
       <View className="flex-row flex-wrap items-center justify-between gap-2">
-        <T className="text-sm text-ink-500">{t('payment.amount')}: <T w="extrabold" className="text-h2">{f.money(amount)}</T></T>
+        <T className="text-sm text-ink-500">{t('payment.amount')}: <T w="extrabold" className="text-h2">{f.money(amount, d?.currency)}</T></T>
         <HoldTimer appt={appt.data} onExpire={() => toResult('failed', { appt: b.appointmentId!, reason: 'hold_expired' })} />
       </View>
       <View className="gap-2" accessibilityRole="radiogroup" accessibilityLabel={t('payment.title')}>
@@ -204,7 +204,7 @@ function PaymentStep({ d }: { d: Doctor }) {
       </View>
       <View className="flex-row items-center gap-1.5"><ShieldCheck size={16} color={colors.primary[600]} /><T className="flex-1 text-xs text-ink-500">{t('payment.secure')}</T></View>
       <Button block size="lg" loading={pay.isPending} disabled={method === 'card' && card.replace(/\s/g, '').length < 12}
-        title={pay.isPending ? t('payment.processing') : method === 'fawry' ? t('payment.getRef') : t('payment.payNow', { amount: f.money(amount) })} onPress={() => pay.mutate()} />
+        title={pay.isPending ? t('payment.processing') : method === 'fawry' ? t('payment.getRef') : t('payment.payNow', { amount: f.money(amount, d?.currency) })} onPress={() => pay.mutate()} />
     </View>
   );
 }
@@ -299,7 +299,7 @@ export function ConfirmationScreen() {
         <Row label={t('booking.type')} value={t(`visitType.${a.type}`)} />
         <Row label={t('booking.when')} value={f.dateTime(a.start)} />
         {member ? <Row label={t('booking.patient')} value={member} /> : null}
-        <Row label={t('booking.total')} value={a.payAtClinic ? t('confirm.payAtClinic', { amount: f.money(a.fee) }) : f.money(a.payment?.amount ?? a.fee)} />
+        <Row label={t('booking.total')} value={a.payAtClinic ? t('confirm.payAtClinic', { amount: f.money(a.fee, d?.currency) }) : f.money(a.payment?.amount ?? a.fee, d?.currency)} />
       </Card>
       {a.status === 'pending_payment' ? <Banner tone="warning" body={t('confirm.pendingFawry')} /> : null}
       {a.type === 'physical' && d.clinic ? (

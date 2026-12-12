@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import type { AreaId, Doctor, DoctorFilters, SpecialtyId, VisitType } from '@eyadti/types';
 import { api, areaIds, countryOf, doctorById, specialtyIds } from '@eyadti/mocks';
-import { canJoin, durations, redFlags, severities, symptoms, track, triageResult, useApp, type RedFlag, type TriageAnswers } from '@eyadti/core';
+import { canJoin, countries, durations, redFlags, severities, symptoms, track, triageResult, useApp, type RedFlag, type TriageAnswers } from '@eyadti/core';
 import { cn } from '@/lib/cn';
 import { useFmt, useHref, useNow } from '@/lib/hooks';
 import { useLang, useT } from '@/lib/providers';
@@ -221,7 +221,7 @@ export function FilterSheet({ open, onClose, f, set }: { open: boolean; onClose:
     <BottomSheet open={open} onClose={onClose} title={t('common.filters')} closeLabel={t('a11y.close')}>
       <Group title={t('search.specialty')}>{specialtyIds.map((s) => <Chip key={s} selected={d.specialty === s} onClick={() => setD({ ...d, specialty: d.specialty === s ? undefined : s })}>{t(`specialty.${s}`)}</Chip>)}</Group>
       <Group title={t('search.visitType')}>{(['virtual', 'physical'] as const).map((v) => <Chip key={v} selected={d.visitType === v} onClick={() => setD({ ...d, visitType: d.visitType === v ? undefined : v })}>{t(`visitType.${v}`)}</Chip>)}</Group>
-      <Group title={t('search.price')}>{[300, 500, 700, 900].map((p) => <Chip key={p} selected={d.priceMax === p} onClick={() => setD({ ...d, priceMax: d.priceMax === p ? undefined : p })}>{t('search.priceUpTo', { p: fm.money(p) })}</Chip>)}</Group>
+      <Group title={t('search.price')}>{[300, 500, 700, 900].map((p) => <Chip key={p} selected={d.priceMax === p} onClick={() => setD({ ...d, priceMax: d.priceMax === p ? undefined : p })}>{t('search.priceUpTo', { p: fm.money(p, countries[useApp.getState().country].currency) })}</Chip>)}</Group>
       <Group title={t('search.area')}>{areaIds.filter((a) => countryOf(a) === useApp.getState().country).map((a) => <Chip key={a} selected={d.area === a} onClick={() => setD({ ...d, area: d.area === a ? undefined : a })}>{t(`area.${a}`)}</Chip>)}</Group>
       <Group title={t('search.language')}>{(['ar', 'en'] as const).map((l) => <Chip key={l} icon={Languages} selected={d.language === l} onClick={() => setD({ ...d, language: d.language === l ? undefined : l })}>{l === 'ar' ? 'العربية' : 'English'}</Chip>)}</Group>
       <Group title={t('search.rating')}>{[4, 4.5].map((r) => <Chip key={r} icon={Star} selected={d.minRating === r} onClick={() => setD({ ...d, minRating: d.minRating === r ? undefined : r })}>{t('search.ratingMin', { r: fm.num(r) })}</Chip>)}</Group>
@@ -242,7 +242,8 @@ export function SearchScreen() {
   const country = useApp((s) => s.country);
   const all = useQuery({ queryKey: ['doctors', 'all', country], queryFn: () => api.listDoctors({ pageSize: 200, country }) });
   const docs = all.data?.items ?? [];
-  useEffect(() => { if (st.area && st.area !== 'all' && countryOf(st.area) !== country) setSt((x) => ({ specialty: x.specialty })); }, [country, st.area]);
+  const hydrated = useApp((x) => x.hydrated);
+  useEffect(() => { if (hydrated && st.area && st.area !== 'all' && countryOf(st.area) !== country) setSt((x) => ({ specialty: x.specialty })); }, [hydrated, country, st.area]);
   const step = !st.specialty ? 0 : !st.area ? 1 : !st.doctorId ? 2 : 3;
   useEffect(() => { track('search_performed', { ...st, step } as Record<string, unknown>); }, [st, step]);
   const inSpec = docs.filter((d) => d.specialty === st.specialty);
@@ -270,7 +271,10 @@ export function SearchScreen() {
             {crumbs.map((c) => <Chip key={c.label} selected removable onClick={() => setSt(c.to)} ariaLabel={`${t('finder.change')}: ${c.label}`}>{c.label}</Chip>)}
           </div>
         )}
-        {all.isLoading ? <ListSkeleton rows={5} /> : all.isError ? <ErrorState onRetry={() => all.refetch()} /> : (
+        {all.isLoading ? <ListSkeleton rows={5} /> : all.isError ? <ErrorState onRetry={() => all.refetch()} /> : docs.length === 0 ? (
+          <EmptyState icon={Globe} title={t('country.comingSoonTitle', { country: t(`country.${country}`) })} body={t('country.comingSoonBody')}
+            action={<Button onClick={() => { useApp.getState().setCountry('eg'); setSt({}); }}>{t('country.switchEgypt')}</Button>} />
+        ) : (
           <>
             {step === 0 && (
               <section aria-labelledby="fq"><h2 id="fq" className="mb-3 text-h2">{t('finder.q1')}</h2>
@@ -319,7 +323,7 @@ export function SearchScreen() {
                 <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t('search.visitType')}>
                   {(['virtual', 'physical'] as const).filter((ty) => doctor.fees[ty] != null).map((ty) => (
                     <button key={ty} role="radio" aria-checked={type === ty} onClick={() => { setType(ty); setSlot(undefined); }} className={cn('flex min-h-[52px] items-center justify-center gap-1.5 rounded-xl border text-sm font-bold', type === ty ? 'border-primary-600 bg-primary-50 text-primary-700' : 'border-border')}>
-                      {ty === 'virtual' ? <Video className="h-4 w-4" aria-hidden /> : <Stethoscope className="h-4 w-4" aria-hidden />}{t(`visitType.${ty}Short`)} · {fm.money(doctor.fees[ty]!)}
+                      {ty === 'virtual' ? <Video className="h-4 w-4" aria-hidden /> : <Stethoscope className="h-4 w-4" aria-hidden />}{t(`visitType.${ty}Short`)} · {fm.money(doctor.fees[ty]!, doctor.currency)}
                     </button>))}
                 </div>
                 <Card><SlotPicker doctor={doctor} type={type} value={slot} onChange={setSlot} /></Card>
@@ -370,7 +374,7 @@ export function DoctorProfileView({ d, bookHref, slotsPreview = true }: { d: Doc
           <Card key={type} className={cn('p-4', d.fees[type] == null && 'opacity-60')}>
             {type === 'virtual' ? <Video className="h-5 w-5 text-primary-600" aria-hidden /> : <Stethoscope className="h-5 w-5 text-primary-600" aria-hidden />}
             <p className="mt-2 text-sm text-ink-500">{t(`visitType.${type}`)}</p>
-            <p className="text-h2 font-extrabold">{d.fees[type] != null ? f.money(d.fees[type]!) : '—'}</p>
+            <p className="text-h2 font-extrabold">{d.fees[type] != null ? f.money(d.fees[type]!, d?.currency) : '—'}</p>
             <p className="text-xs text-ink-400">{d.fees[type] != null ? t('doctor.duration', { n: f.num(30) }) : t('booking.notOffered')}</p>
           </Card>
         ))}
@@ -387,7 +391,7 @@ export function DoctorProfileView({ d, bookHref, slotsPreview = true }: { d: Doc
 
       <Card><h2 className="font-extrabold">{t('doctor.about')}</h2><p className="mt-1.5 text-ink-700 dark:text-ink-500">{f.loc(d.about)}</p>
         <p className="mt-3 flex items-center gap-2 text-sm"><Globe className="h-4 w-4 text-ink-400" aria-hidden /><span className="text-ink-500">{t('doctor.languages')}:</span>{d.languages.map((l) => (l === 'ar' ? 'العربية' : 'English')).join(' · ')}</p>
-        {d.followUp && <p className="mt-2 text-sm font-semibold text-primary-700 dark:text-primary-300">{d.followUp.visitPrice === 0 ? t('doctor.followUpFree', { days: f.num(d.followUp.visitWithinDays) }) : t('doctor.followUp', { days: f.num(d.followUp.visitWithinDays), price: f.money(d.followUp.visitPrice) })}</p>}
+        {d.followUp && <p className="mt-2 text-sm font-semibold text-primary-700 dark:text-primary-300">{d.followUp.visitPrice === 0 ? t('doctor.followUpFree', { days: f.num(d.followUp.visitWithinDays) }) : t('doctor.followUp', { days: f.num(d.followUp.visitWithinDays), price: f.money(d.followUp.visitPrice, d?.currency) })}</p>}
       </Card>
 
       {d.clinic && (

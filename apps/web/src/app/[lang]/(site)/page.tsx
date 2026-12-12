@@ -10,7 +10,7 @@ import { specialtyMeta } from '@/components/specialty-meta';
 
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
   const lang = asLocale((await params).lang); const t = getT(lang); const c = { locale: lang, digits: 'western' as const };
-  const online = (await api.listDoctors({ onlineNow: true, pageSize: 4 })).items;
+  const online = (await api.listDoctors({ onlineNow: true, pageSize: 4, country: 'eg' })).items;
   return (
     <>
       <SiteHeader lang={lang} dark />
@@ -48,7 +48,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
                 <div className="space-y-3 p-4">
                   {online.slice(0, 3).map((d) => (
                     <div key={d.id} className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-3"><Avatar gender={d.gender} name={d.name[lang]} size={40} online />
-                      <div className="flex-1"><p className="text-sm font-bold">{d.name[lang]}</p><p className="text-xs text-ink-500">{t(`specialty.${d.specialty}`)}</p></div><span className="text-xs font-bold text-primary-700">{money(d.fees.virtual ?? 0, c)}</span></div>
+                      <div className="flex-1"><p className="text-sm font-bold">{d.name[lang]}</p><p className="text-xs text-ink-500">{t(`specialty.${d.specialty}`)}</p></div><span className="text-xs font-bold text-primary-700">{money(d.fees.virtual ?? 0, c, d.currency)}</span></div>
                   ))}
                 </div>
               </div>
@@ -84,7 +84,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
                   <Avatar gender={d.gender} name={d.name[lang]} size={64} online />
                   <h3 className="mt-3 font-extrabold">{d.name[lang]}</h3><p className="text-sm text-ink-500">{t(`specialty.${d.specialty}`)}</p>
                   <div className="mt-3 flex flex-wrap gap-1.5"><Badge tone="online" dot>{t('badges.onlineNow')}</Badge>{d.usesEyadtiErp && <Badge tone="eyadti" icon={Zap}>{t('badges.eyadti')}</Badge>}</div>
-                  <p className="mt-3 flex items-center justify-between text-sm"><span className="font-bold text-amber-500">★ {d.rating}</span><span className="font-bold">{money(d.fees.virtual ?? d.fees.physical ?? 0, c)}</span></p>
+                  <p className="mt-3 flex items-center justify-between text-sm"><span className="font-bold text-amber-500">★ {d.rating}</span><span className="font-bold">{money(d.fees.virtual ?? d.fees.physical ?? 0, c, d.currency)}</span></p>
                 </Link>
               ))}
             </div>

@@ -5,6 +5,5 @@ export const areaIds = ['nasr_city', 'mataria', 'alexandria', 'damanhour', 'kom_
 /** Areas outside Egypt — the finder groups them under "Outside Egypt" */
 export const abroadAreas: readonly string[] = ['libya'];
 export const isAbroad = (a?: string) => !!a && abroadAreas.includes(a);
-export const countryIds = ['eg', 'ly'] as const;
 /** Country of a territory */
 export const countryOf = (a?: string): 'eg' | 'ly' => (a === 'libya' ? 'ly' : 'eg');

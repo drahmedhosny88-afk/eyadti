@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import type { CurrencyCode } from '@eyadti/types';
 import { Platform, View } from 'react-native';
 import { I18nextProvider, initReactI18next, useTranslation } from 'react-i18next';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -46,7 +47,7 @@ export function useFmt() {
   const locale = useApp((s) => s.locale); const digits = useApp((s) => s.digits);
   const c: F.FormatCtx = { locale, digits };
   return {
-    c, locale, money: (n: number) => F.money(n, c), time: (d: string | Date) => F.time(d, c), date: (d: string | Date, p?: string) => F.date(d, c, p),
+    c, locale, money: (n: number, cur?: CurrencyCode) => F.money(n, c, cur), time: (d: string | Date) => F.time(d, c), date: (d: string | Date, p?: string) => F.date(d, c, p),
     dateTime: (d: string) => F.dateTime(d, c), num: (n: number | string) => F.num(n, c), countdown: (ms: number) => F.countdown(ms, c), loc: (v: { ar: string; en: string }) => v[locale],
   };
 }

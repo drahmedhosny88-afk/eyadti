@@ -66,7 +66,7 @@ export function AppointmentDetailScreen() {
   const q = useQuery({ queryKey: ['appt', id], queryFn: () => api.getAppointment(id!) });
   const [refundTo, setRefundTo] = useState<'original' | 'wallet'>('original'); const [newSlot, setNewSlot] = useState<string>();
   const close = () => router.setParams({ action: '' });
-  const cancel = useMutation({ mutationFn: () => api.cancelAppointment(id!, refundTo), onSuccess: (r) => { void qc.invalidateQueries({ queryKey: ['appointments'] }); void qc.invalidateQueries({ queryKey: ['appt', id] }); toast(r.refund > 0 ? t('cancel.refundOnWay', { amount: f.money(r.refund) }) : t('cancel.done'), 'success'); router.replace('/appointments'); } });
+  const cancel = useMutation({ mutationFn: () => api.cancelAppointment(id!, refundTo), onSuccess: (r) => { void qc.invalidateQueries({ queryKey: ['appointments'] }); void qc.invalidateQueries({ queryKey: ['appt', id] }); toast(r.refund > 0 ? t('cancel.refundOnWay', { amount: f.money(r.refund, doctorById(q.data?.doctorId ?? '')?.currency) }) : t('cancel.done'), 'success'); router.replace('/appointments'); } });
   const resched = useMutation({ mutationFn: () => api.reschedule(id!, newSlot!), onSuccess: () => { void qc.invalidateQueries({ queryKey: ['appointments'] }); void qc.invalidateQueries({ queryKey: ['appt', id] }); toast(t('reschedule.done'), 'success'); close(); } });
   return (
     <RequireAuth>
@@ -80,7 +80,7 @@ export function AppointmentDetailScreen() {
                 <Modal open={action === 'cancel'} onClose={close} title={t('cancel.title')} closeLabel={t('a11y.close')}
                   footer={<View className="flex-row gap-2"><View className="flex-1"><Button block variant="secondary" title={t('cancel.keep')} onPress={close} /></View><View className="flex-1"><Button block variant="danger" title={t('cancel.confirm')} loading={cancel.isPending} onPress={() => cancel.mutate()} /></View></View>}>
                   <View className="gap-3">
-                    {o.kind === 'full_refund' ? <Banner tone="success" title={t('cancel.refundFull', { amount: f.money(o.refund) })} body={t('policy.timing')} /> : null}
+                    {o.kind === 'full_refund' ? <Banner tone="success" title={t('cancel.refundFull', { amount: f.money(o.refund, d?.currency) })} body={t('policy.timing')} /> : null}
                     {o.kind === 'no_refund_free_reschedule' ? <Banner tone="warning" title={t('cancel.refundNone')} body={t('cancel.freeResched')} action={<Button size="sm" variant="ghost" title={t('appts.reschedule')} onPress={() => router.setParams({ action: 'reschedule' })} />} /> : null}
                     {o.kind === 'no_refund' ? <Banner tone="danger" title={t('cancel.refundNone')} /> : null}
                     {o.kind === 'nothing_paid' ? <Banner tone="info" body={t('cancel.noPayment')} /> : null}
@@ -377,7 +377,7 @@ export function NoShowScreen() {
               <H1 className="text-center">{t('noShow.title')}</H1>
               <T className="text-center text-ink-500">{t('noShow.body', { doctor: f.loc(d.name) })}</T>
               <View className="gap-2" accessibilityRole="radiogroup">
-                <PaymentMethodTile icon={Wallet} title={t('noShow.refund', { amount: f.money(a.payment?.amount ?? a.fee) })} sub={t('noShow.refundSub')} selected={choice === 'refund'} onPress={() => setChoice('refund')} />
+                <PaymentMethodTile icon={Wallet} title={t('noShow.refund', { amount: f.money(a.payment?.amount ?? a.fee, d?.currency) })} sub={t('noShow.refundSub')} selected={choice === 'refund'} onPress={() => setChoice('refund')} />
                 <PaymentMethodTile icon={CalendarDays} title={t('noShow.rebook')} sub={t('noShow.rebookSub')} selected={choice === 'rebook'} onPress={() => setChoice('rebook')} />
               </View>
               {choice === 'rebook' ? (

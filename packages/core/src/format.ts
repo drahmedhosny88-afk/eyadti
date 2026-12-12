@@ -1,6 +1,7 @@
 import { format, isToday, isTomorrow } from 'date-fns';
 import { arEG, enUS } from 'date-fns/locale';
-import type { Locale, Localized } from '@eyadti/types';
+import type { CountryId, CurrencyCode, Locale, Localized } from '@eyadti/types';
+import { countries, currencyLabel } from './countries';
 
 export type DigitStyle = 'western' | 'arabic';
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
@@ -12,9 +13,9 @@ export interface FormatCtx { locale: Locale; digits: DigitStyle }
 
 export const loc = (v: Localized, l: Locale) => v[l];
 
-export function money(amount: number, c: FormatCtx) {
-  const n = new Intl.NumberFormat('en-US').format(amount);
-  return toDigits(c.locale === 'ar' ? `${n} ج.م` : `EGP ${n}`, c.digits);
+export function money(amount: number, c: FormatCtx, currency: CurrencyCode = 'EGP') {
+  const n = new Intl.NumberFormat('en-US').format(amount); const l = currencyLabel[currency];
+  return toDigits(c.locale === 'ar' ? `${n} ${l.ar}` : `${l.en} ${n}`, c.digits);
 }
 
 /** 12h time; Arabic uses ص / م (Brief §2). */
@@ -52,17 +53,11 @@ export function countdown(ms: number, c: FormatCtx) {
   return toDigits(out, c.digits);
 }
 
-/** Dialling code + example per country */
-export const phoneCountry = {
-  eg: { code: '+20', flag: '🇪🇬', example: '10 1234 5678' },
-  ly: { code: '+218', flag: '🇱🇾', example: '91 234 5678' },
-} as const;
-/** Egyptian mobile: +20 1X XXXX XXXX · Libyan mobile: +218 9X XXX XXXX */
-export function formatPhone(local: string, country: 'eg' | 'ly' = 'eg') {
+/** International mobile number: country code + national digits */
+export function formatPhone(local: string, country: CountryId = 'eg') {
   const d = local.replace(/\D/g, '').replace(/^0/, '');
-  const p = country === 'ly' ? [d.slice(0, 2), d.slice(2, 5), d.slice(5, 9)] : [d.slice(0, 2), d.slice(2, 6), d.slice(6, 10)];
-  return `${phoneCountry[country].code} ${p.filter(Boolean).join(' ')}`.trim();
+  const p = country === 'eg' ? [d.slice(0, 2), d.slice(2, 6), d.slice(6)] : [d.slice(0, 2), d.slice(2, 5), d.slice(5)];
+  return `${countries[country].dial} ${p.filter(Boolean).join(' ')}`.trim();
 }
-export const isValidEgMobile = (local: string) => /^1[0125]\d{8}$/.test(local.replace(/\D/g, '').replace(/^0/, ''));
-export const isValidLyMobile = (local: string) => /^9[1-5]\d{7}$/.test(local.replace(/\D/g, '').replace(/^0/, ''));
-export const isValidMobile = (local: string, country: 'eg' | 'ly' = 'eg') => (country === 'ly' ? isValidLyMobile(local) : isValidEgMobile(local));
+export const isValidEgMobile = (local: string) => countries.eg.mobile.test(local.replace(/\D/g, '').replace(/^0/, ''));
+export const isValidMobile = (local: string, country: CountryId = 'eg') => countries[country].mobile.test(local.replace(/\D/g, '').replace(/^0/, ''));
