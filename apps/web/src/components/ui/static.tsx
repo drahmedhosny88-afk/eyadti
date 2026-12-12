@@ -46,8 +46,9 @@ export function Card({ className, children, as: As = 'div', ...p }: { className?
 export function Logo({ lang, light, compact }: { lang: 'ar' | 'en'; light?: boolean; compact?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-gradient-brand text-[15px] font-extrabold text-white shadow-sm" aria-hidden>{lang === 'ar' ? 'ع' : 'E'}</span>
-      {!compact && <span className={cn('text-[20px] font-extrabold tracking-tight', light ? 'text-white' : 'text-ink-900')}>{lang === 'ar' ? 'عيادتي' : 'Eyadti'}</span>}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/eyadti-mark.png" alt="" width={48} height={48} className="h-12 w-12 rounded-full shadow-sm" aria-hidden />
+      {!compact && <span className={cn('text-[20px] font-extrabold tracking-tight', light ? 'text-white' : lang === 'ar' ? 'text-[#E0861F]' : 'text-[#2F4F66]')}>{lang === 'ar' ? 'عيادتي' : 'Eyadti'}</span>}
     </span>
   );
 }

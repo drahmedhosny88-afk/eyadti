@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Linking, Pressable, View } from 'react-native';
+import { Image, Linking, Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -38,7 +38,8 @@ function HeroBg({ children }: { children: React.ReactNode }) {
     </View>
   );
 }
-function Logo() { const t = useT(); return <View className="flex-row items-center gap-2"><View className="h-9 w-9 items-center justify-center rounded-xl bg-white/15"><ShieldCheck size={20} color="#5EEAD4" /></View><T w="extrabold" className="text-h2 text-white">{t('brand.name')}</T></View>; }
+const brandMark = require('../../assets/brand/eyadti-mark.png');
+function Logo() { const t = useT(); return <View className="flex-row items-center gap-2"><Image source={brandMark} style={{ width: 48, height: 48, borderRadius: 24 }} accessibilityIgnoresInvertColors /><T w="extrabold" className="text-h2 text-white">{t('brand.name')}</T></View>; }
 
 /* ───────── 2. Welcome ───────── */
 export function WelcomeScreen({ notice }: { notice?: string }) {
